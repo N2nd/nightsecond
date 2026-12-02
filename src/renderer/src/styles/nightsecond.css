@@ -1,0 +1,440 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+
+  /* Quiet deep midnight-slate palette (OpenCode / Antigravity / shadcn aesthetic) */
+  --background: oklch(0.138 0.011 255);
+  --sidebar: oklch(0.122 0.01 255);
+  --foreground: oklch(0.945 0.006 255);
+
+  --card: oklch(0.158 0.012 255);
+  --card-foreground: oklch(0.945 0.006 255);
+
+  --popover: oklch(0.172 0.013 255);
+  --popover-foreground: oklch(0.945 0.006 255);
+
+  --primary: oklch(0.945 0.006 255);
+  --primary-foreground: oklch(0.14 0.011 255);
+
+  --secondary: oklch(0.198 0.013 255);
+  --secondary-foreground: oklch(0.9 0.008 255);
+
+  --muted: oklch(0.186 0.012 255);
+  --muted-foreground: oklch(0.65 0.014 255);
+
+  --accent: oklch(0.222 0.015 255);
+  --accent-foreground: oklch(0.96 0.005 255);
+
+  --destructive: oklch(0.62 0.145 22);
+  --destructive-foreground: oklch(0.97 0.005 255);
+
+  --border: oklch(0.245 0.014 255);
+  --input: oklch(0.26 0.015 255);
+  --ring: oklch(0.62 0.085 248);
+
+  --scrollbar-thumb: oklch(0.36 0.015 255);
+  --scrollbar-track: transparent;
+
+  accent-color: var(--ring);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  :root,
+  .ns-scroll {
+    scrollbar-width: auto;
+  }
+
+  :root::-webkit-scrollbar,
+  .ns-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  :root::-webkit-scrollbar-thumb,
+  .ns-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  :root::-webkit-scrollbar-track,
+  .ns-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+.ns-scroll {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+.ns-drag {
+  -webkit-app-region: drag;
+}
+
+.ns-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Native <dialog> — top-layer animation, light-dismiss, & scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog {
+  opacity: 0;
+  color: var(--foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0;
+  margin: auto;
+  max-width: min(560px, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  width: 100%;
+  box-shadow: 0 20px 50px color-mix(in oklab, black 62%, transparent);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.97) translateY(4px);
+    }
+  }
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: oklch(0.05 0.01 255 / 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background-color: oklch(0.05 0.01 255 / 0.65);
+  backdrop-filter: blur(4px);
+
+  @starting-style {
+    background-color: oklch(0.05 0.01 255 / 0);
+  }
+}
+
+/* Native Popover API + CSS Anchor Positioning */
+[popover].ns-popover {
+  opacity: 0;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+  min-width: 11.5rem;
+  box-shadow: 0 12px 32px color-mix(in oklab, black 50%, transparent);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.14s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-3px) scale(0.98);
+  }
+}
+
+[popover].ns-popover:popover-open {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(-3px) scale(0.98);
+    }
+  }
+}
+
+@supports (position-area: block-end) {
+  [popover].ns-popover {
+    inset: auto;
+    margin: 0.3rem 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  [popover].ns-popover {
+    transition-duration: 0.08s;
+  }
+
+  .ns-progress-indeterminate {
+    animation: none !important;
+    width: 100%;
+    opacity: 0.55;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Progress Bar Indeterminate Animation */
+@keyframes ns-progress-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.ns-progress-indeterminate {
+  animation: ns-progress-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+/* View Transition title width */
+.ns-vt-title {
+  width: fit-content;
+}
+
+/* Single-row underline tabs indicator (non-color shape, safe in Forced Colors Mode) */
+.ns-tab-trigger {
+  position: relative;
+  flex: none;
+
+  &[data-state="active"]::after,
+  &[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    border-block-end: 2px solid var(--ring);
+  }
+}
+
+/* Accessible native checkbox/switch toggle */
+.ns-switch {
+  appearance: none;
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--input);
+  background: var(--secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    background: var(--muted-foreground);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+
+  &:checked {
+    background: var(--ring);
+    border-color: var(--ring);
+
+    &::before {
+      transform: translateX(1rem);
+      background: var(--primary-foreground);
+    }
+  }
+}
+
+/* Container-aware Game Card */
+.ns-game-card {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  border-radius: 0.625rem;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:has(button.ns-card-primary:hover) {
+    border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+    background: color-mix(in oklab, var(--accent) 42%, var(--card));
+  }
+
+  &:has(button.ns-card-primary:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  & button.ns-card-primary:focus-visible {
+    outline: none;
+  }
+
+  & button.ns-card-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  & button:not(.ns-card-primary),
+  & a:not(.ns-card-primary) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@container (min-width: 440px) {
+  .ns-game-card.ns-game-card-list:has(> .ns-card-media) {
+    grid-template-columns: 164px 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+  }
+
+  .ns-game-card.ns-game-card-list:has(> .ns-card-media) > .ns-card-media {
+    grid-row: 1 / -1;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Strictly below-the-fold rendering deferral */
+.ns-card-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 295px;
+}
+
+/* Zero-layout-shift Choice Card */
+.ns-choice-card {
+  border: 2px solid var(--border);
+  background: var(--background);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+
+  &:has(> input:checked) {
+    border-color: var(--ring);
+    background: color-mix(in oklab, var(--ring) 8%, var(--card));
+  }
+
+  &:has(> input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Windows Forced Colors (High Contrast) */
+@media (forced-colors: active) {
+  .ns-game-card,
+  dialog,
+  [popover].ns-popover {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .ns-choice-card:has(> input:checked),
+  .ns-tab-trigger[data-state="active"]::after,
+  .ns-tab-trigger[aria-selected="true"]::after {
+    border-color: Highlight;
+  }
+
+  .ns-progress-root,
+  .ns-slider-track {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .ns-progress-indicator,
+  .ns-slider-range,
+  .ns-slider-thumb {
+    background: Highlight;
+    border-color: Highlight;
+  }
+}
