@@ -22,7 +22,6 @@ import type {
 const GITHUB_RELEASES_URL = 'https://api.github.com/repos/gamingwithhomie/larp/releases?per_page=20';
 const CONFIG_FILE_NAME = 'launcher-config.json';
 const INSTALL_META_FILE = '.larp-launcher-state.json';
-const GAME_EXE_NAME = 'game_scarlett_master.exe';
 
 // Files that belong to the user and must never be overwritten when updating or reinstalling over an existing folder.
 const PRESERVED_USER_FILES = new Set([
@@ -30,6 +29,27 @@ const PRESERVED_USER_FILES = new Set([
   'controls.ini',
   'game-dir.txt',
 ]);
+
+function findGameExecutable(gameDir: string): string | null {
+  if (!gameDir || !fs.existsSync(gameDir)) return null;
+  try {
+    const entries = fs.readdirSync(gameDir, { withFileTypes: true });
+    const exes = entries
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          /\.exe$/i.test(entry.name) &&
+          !/unins/i.test(entry.name),
+      )
+      .map((entry) => entry.name)
+      .sort();
+    if (exes.length === 0) return null;
+    const preferred = exes.find((name) => /^game/i.test(name)) ?? exes[0];
+    return path.join(gameDir, preferred);
+  } catch {
+    return null;
+  }
+}
 
 interface InstallMetaFile {
   installedVersion: string;
@@ -230,9 +250,7 @@ function inspectLocalInstall(larpDir: string, configuredGameDir: string): LocalI
   const installedVersion = meta?.installedVersion ?? buildTxt.version;
 
   const effectiveGameDir = configuredGameDir || readGameDirTxt(larpDir);
-  const gameExeFound =
-    effectiveGameDir.length > 0 &&
-    fs.existsSync(path.join(effectiveGameDir, GAME_EXE_NAME));
+  const gameExeFound = findGameExecutable(effectiveGameDir) !== null;
 
   return {
     larpDir,
@@ -819,8 +837,8 @@ export class LarpManager {
       return this.getSnapshot();
     }
 
-    const gameExe = path.join(gameDir, GAME_EXE_NAME);
-    if (!fs.existsSync(gameExe)) {
+    const gameExe = findGameExecutable(gameDir);
+    if (!gameExe) {
       this.setStatus({
         stage: 'error',
         message: 'Game files were not found in that folder. Please select your Game Folder.',
