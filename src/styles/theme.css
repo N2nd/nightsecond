@@ -1,0 +1,1369 @@
+/* ==========================================================================
+   LARP Launcher — GTA VI / LARP In-Game Vice Plum Theme
+   Color tokens calibrated to larpcity/larp (crates/larp-hle/src/settings/look.rs)
+   and the attached GTA VI settings UI reference.
+   ========================================================================== */
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --v-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --v-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Core LARP look.rs palette */
+  --plum-tl: #5a2e63;
+  --plum-tr: #924d8a;
+  --plum-bl: #3a1d4a;
+  --plum-br: #5b2565;
+  --plum-modal: #723a60;
+
+  --vice-white: #ffffff;
+  --vice-ivory: #fbf3ed;
+  --vice-lilac: #d5a2d4;
+  --vice-ink: #240038;
+  --vice-pink: #fd74af;
+  --vice-pink-soft: rgba(253, 116, 175, 0.22);
+  --vice-dim: #b89cc0;
+  --vice-muted: rgba(255, 255, 255, 0.68);
+  --vice-divider: rgba(255, 255, 255, 0.17);
+  --vice-tab-bg: rgba(255, 255, 255, 0.16);
+  --vice-tab-hover: rgba(255, 255, 255, 0.27);
+  --vice-switch-off: #8f7b96;
+  --vice-switch-off-picked: #b9a6be;
+
+  /* Typography — Windows Bahnschrift Condensed matches LARP look.rs */
+  --font-display: "Bahnschrift SemiBold Condensed", "Bahnschrift", "Barlow Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", "Verdana", system-ui, -apple-system, sans-serif;
+
+  /* Scrollbar tokens */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.38);
+  --scrollbar-track: transparent;
+
+  /* Live UI text scale (controlled by Launcher -> UI Text Scale) */
+  --ui-scale: 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  background-color: var(--plum-bl);
+  color: var(--vice-white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* Visually hidden helper for screen readers */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible focus outlines */
+:where(button, [tabindex]):focus-visible {
+  outline: 2px solid var(--vice-pink);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Root Shell & Bilinear Vice Plum Canvas
+   ========================================================================== */
+
+.launcher-shell {
+  position: relative;
+  display: grid;
+  grid-template-rows: 34px auto 1fr auto;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  font-size: calc(15px * var(--ui-scale));
+  background:
+    radial-gradient(ellipse 76% 68% at 92% 8%, rgba(168, 90, 152, 0.54) 0%, rgba(146, 77, 138, 0.2) 48%, transparent 78%),
+    radial-gradient(ellipse 68% 66% at 8% 92%, rgba(40, 18, 56, 0.78) 0%, transparent 72%),
+    linear-gradient(128deg, #5a2e63 0%, #663470 40%, #452456 100%);
+}
+
+/* Subtle atmospheric film grain / vignette without distracting from text */
+.launcher-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 56%, rgba(28, 10, 42, 0.34) 100%);
+}
+
+/* Palm tree silhouette backdrop */
+.palm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.palm-backdrop svg {
+  position: absolute;
+  right: -2%;
+  bottom: -2%;
+  width: min(56vw, 760px);
+  height: auto;
+  max-height: 78vh;
+  color: #240c36;
+}
+
+/* ==========================================================================
+   Frameless Window Titlebar
+   ========================================================================== */
+
+.titlebar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 36px;
+  height: 34px;
+  -webkit-app-region: drag;
+}
+
+.titlebar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-stretch: condensed;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.titlebar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vice-ivory);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.titlebar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vice-pink);
+  box-shadow: 0 0 8px rgba(253, 116, 175, 0.75);
+}
+
+.titlebar-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.window-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.window-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--vice-white);
+}
+
+.window-btn.window-btn-close:hover {
+  background: #d93b6b;
+  color: var(--vice-white);
+}
+
+/* ==========================================================================
+   Header & Slanted GTA VI / LARP Tab Bar
+   ========================================================================== */
+
+.launcher-header {
+  position: relative;
+  z-index: 5;
+  padding: 6px 40px 10px 36px;
+}
+
+.header-top-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.launcher-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.95rem * var(--ui-scale));
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.header-repo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-stretch: condensed;
+  font-size: calc(0.9rem * var(--ui-scale));
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--vice-lilac);
+}
+
+.header-repo-badge strong {
+  color: var(--vice-white);
+  font-weight: 600;
+}
+
+.tabbar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(68%, 840px);
+}
+
+.tab-bumper {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--vice-white);
+  color: var(--vice-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: condensed;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.tab-bumper:hover {
+  background: var(--vice-ivory);
+  transform: translateY(-1px);
+}
+
+.tab-bumper:active {
+  transform: translateY(0);
+}
+
+.tablist-scroller {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 6px;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2.75rem;
+
+  /* Scroll-driven edge fades (Modern Web Guidance) */
+  --fade-size: 2.75rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.tablist-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.vice-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 31px;
+  padding: 4px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--vice-white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.06rem * var(--ui-scale));
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 1;
+  transition: color 140ms ease;
+}
+
+/* Slanted "/" parallelogram surface matching LARP look.rs & GTA VI */
+.vice-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(-11deg);
+  background: var(--vice-tab-bg);
+  transition: background-color 140ms ease;
+}
+
+.vice-tab:hover::before {
+  background: var(--vice-tab-hover);
+}
+
+/* Non-color active indicator for WCAG 1.4.1 & forced-colors compatibility */
+.vice-tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 2px;
+  inset-block-end: 0;
+  transform: skewX(-11deg);
+  border-block-end: 3px solid transparent;
+  pointer-events: none;
+}
+
+.vice-tab[aria-selected="true"] {
+  color: var(--vice-ink);
+}
+
+.vice-tab[aria-selected="true"]::before {
+  background: var(--vice-white);
+}
+
+.vice-tab[aria-selected="true"]::after {
+  border-block-end-color: var(--vice-pink);
+}
+
+/* ==========================================================================
+   Main Split Layout (Left Option List + Right Context Panel)
+   ========================================================================== */
+
+.launcher-workspace {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(470px, 53%) minmax(340px, 1fr);
+  column-gap: clamp(38px, 6.2vw, 108px);
+  padding: 20px 48px 8px 36px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.list-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.list-scroll-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 16px;
+  padding-top: 6px;
+  padding-bottom: 14px;
+  scroll-padding-block: 2.25rem;
+
+  /* Modern scrollbar styling (Modern Web Guidance) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+  /* Vertical scroll-driven fade edges */
+  --v-fade-size: 2rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--v-fade-start) no-repeat no-clip,
+    linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--v-fade-end) no-repeat no-clip;
+  animation: reveal-v-fade-start linear both, hide-v-fade-end linear both;
+  animation-timeline: scroll(self block);
+  animation-range: 0 var(--v-fade-size), calc(100% - var(--v-fade-size)) 100%;
+}
+
+@supports not (scrollbar-color: auto) {
+  .list-scroll-frame {
+    scrollbar-width: auto;
+  }
+
+  .list-scroll-frame::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .list-scroll-frame::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .list-scroll-frame::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+@keyframes reveal-v-fade-start {
+  to {
+    --v-fade-start: var(--v-fade-size);
+  }
+}
+
+@keyframes hide-v-fade-end {
+  from {
+    --v-fade-end: var(--v-fade-size);
+  }
+}
+
+.section-group + .section-group {
+  margin-top: 24px;
+}
+
+.section-heading {
+  margin: 0 0 8px 0;
+  padding: 4px 0 2px 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.38rem * var(--ui-scale));
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.option-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ==========================================================================
+   Option Rows — Signature Ivory-to-Lilac Selection Bar
+   ========================================================================== */
+
+.option-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--vice-divider);
+  background: transparent;
+  color: var(--vice-white);
+  font-family: var(--font-body);
+  font-size: calc(0.95rem * var(--ui-scale));
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.option-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+  padding: 10px 6px 10px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option-row:has(.option-row-main:focus-visible) {
+  outline: 2px solid var(--vice-pink);
+  outline-offset: -2px;
+}
+
+.option-row-main:focus-visible {
+  outline: none;
+}
+
+.option-row:hover:not(.is-selected) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.option-row.is-selected {
+  border-bottom-color: transparent;
+  color: var(--vice-ink);
+  background: linear-gradient(
+    90deg,
+    #fbf3ed 0%,
+    rgba(251, 243, 237, 0.95) 52%,
+    rgba(213, 162, 212, 0.68) 100%
+  );
+  box-shadow: 0 2px 14px rgba(24, 4, 38, 0.2);
+}
+
+.option-row.is-dim:not(.is-selected) {
+  color: var(--vice-dim);
+}
+
+.option-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pending-dot {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vice-pink);
+}
+
+.option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.option-row.is-selected .option-label {
+  font-weight: 500;
+}
+
+.option-control {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.option-value {
+  font-weight: 400;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.option-row.is-selected .option-value {
+  font-weight: 500;
+}
+
+.option-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+  white-space: nowrap;
+  font-size: 0.92em;
+}
+
+.option-row.is-selected .option-count {
+  opacity: 0.85;
+}
+
+.stepper-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 110ms ease, background-color 110ms ease;
+}
+
+.stepper-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.option-row.is-selected .stepper-btn:hover {
+  background: rgba(36, 0, 56, 0.12);
+}
+
+/* Switch control (directly modeled on LARP look.rs capsule switch) */
+.vice-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vice-switch-track {
+  position: relative;
+  width: 44px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--vice-switch-off);
+  transition: background-color 160ms ease;
+}
+
+.option-row.is-selected .vice-switch-track {
+  background: var(--vice-switch-off-picked);
+}
+
+.vice-switch-track.is-on {
+  background: var(--vice-pink);
+}
+
+.vice-switch-thumb {
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--vice-ivory);
+  transition: transform 160ms ease;
+}
+
+.vice-switch-track.is-on .vice-switch-thumb {
+  transform: translateX(23px);
+}
+
+/* Action & status pill inside rows */
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--vice-white);
+}
+
+.option-row.is-selected .action-pill {
+  background: var(--vice-ink);
+  color: var(--vice-ivory);
+}
+
+.action-pill.is-accent {
+  background: var(--vice-pink);
+  color: var(--vice-ink);
+}
+
+.action-pill.is-warn {
+  background: rgba(253, 116, 175, 0.24);
+  border: 1px solid var(--vice-pink);
+  color: var(--vice-ivory);
+}
+
+.option-row.is-selected .action-pill.is-warn {
+  background: var(--vice-ink);
+  border-color: var(--vice-ink);
+  color: var(--vice-pink);
+}
+
+.option-row.is-disabled {
+  opacity: 0.56;
+}
+
+.option-row.is-disabled .option-row-main,
+.option-row.is-disabled .stepper-btn {
+  cursor: not-allowed;
+}
+
+.list-counter {
+  padding: 10px 0 4px 2px;
+  font-size: calc(0.9rem * var(--ui-scale));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.list-counter-now {
+  color: var(--vice-white);
+  font-weight: 500;
+}
+
+.list-counter-total {
+  color: var(--vice-dim);
+}
+
+/* ==========================================================================
+   Right Column — Contextual Details, Choice Preview & Start Screen Launch Card
+   ========================================================================== */
+
+.detail-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 10px;
+  padding-bottom: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.detail-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.42rem * var(--ui-scale));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.detail-pink-rule {
+  height: 2px;
+  width: 100%;
+  margin: 10px 0 18px 0;
+  background: linear-gradient(
+    90deg,
+    var(--vice-pink) 0%,
+    rgba(253, 116, 175, 0.52) 62%,
+    rgba(253, 116, 175, 0) 100%
+  );
+}
+
+.detail-summary {
+  margin: 0 0 16px 0;
+  font-size: calc(0.95rem * var(--ui-scale));
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.detail-highlight-box {
+  margin: 0 0 18px 0;
+  font-size: calc(0.94rem * var(--ui-scale));
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.detail-highlight-box strong {
+  color: var(--vice-white);
+  font-weight: 600;
+}
+
+.detail-options-block {
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+.detail-subheading {
+  margin: 0 0 10px 0;
+  font-size: calc(0.9rem * var(--ui-scale));
+  font-weight: 600;
+  color: var(--vice-white);
+  letter-spacing: 0.02em;
+}
+
+.detail-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detail-choice-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 12px 7px 16px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body);
+  font-size: calc(0.9rem * var(--ui-scale));
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.detail-choice-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vice-white);
+}
+
+.detail-choice-btn.is-current {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--vice-ivory);
+  font-weight: 600;
+}
+
+.detail-choice-btn.is-current::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--vice-pink);
+}
+
+.detail-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+.detail-note-pink {
+  margin: 0;
+  font-size: calc(0.88rem * var(--ui-scale));
+  line-height: 1.45;
+  color: var(--vice-pink);
+}
+
+.detail-note-plain {
+  margin: 0;
+  font-size: calc(0.88rem * var(--ui-scale));
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.detail-env-code {
+  display: inline-block;
+  padding: 1px 6px;
+  background: rgba(24, 6, 38, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 0.86em;
+  color: var(--vice-ivory);
+}
+
+/* Changelog card on Updates tab */
+.changelog-card {
+  margin-top: 8px;
+  padding: 14px 16px;
+  background: rgba(36, 12, 54, 0.46);
+  border-left: 3px solid var(--vice-pink);
+  backdrop-filter: blur(6px);
+}
+
+.changelog-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.changelog-tag {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: 1.08rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.changelog-date {
+  font-size: 0.8rem;
+  color: var(--vice-dim);
+}
+
+.changelog-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* Start Screen Launch Dock (PLAY tab) */
+.launch-dock {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.launch-summary-card {
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(42, 16, 62, 0.64) 0%, rgba(72, 29, 86, 0.44) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+}
+
+.launch-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+
+.launch-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.launch-meta-label {
+  font-family: var(--font-display);
+  font-stretch: condensed;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vice-lilac);
+}
+
+.launch-meta-value {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--vice-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.launch-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-vice-primary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  background: linear-gradient(90deg, #fbf3ed 0%, #f3d8f0 100%);
+  color: var(--vice-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: condensed;
+  font-size: calc(1.18rem * var(--ui-scale));
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 130ms ease, filter 130ms ease, box-shadow 130ms ease;
+}
+
+.btn-vice-primary:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 4px 20px rgba(253, 116, 175, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-vice-primary:active {
+  transform: translateY(0);
+}
+
+.btn-vice-primary:disabled,
+.btn-vice-secondary:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}
+
+.btn-vice-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--vice-white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1rem * var(--ui-scale));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.btn-vice-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--vice-white);
+}
+
+/* Native <progress> styled per Modern Web Guidance */
+.progress-panel {
+  margin-bottom: 14px;
+}
+
+.progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+}
+
+.progress-label {
+  color: var(--vice-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-stats {
+  flex: none;
+  color: var(--vice-lilac);
+  font-variant-numeric: tabular-nums;
+}
+
+.vice-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  width: 100%;
+  height: 7px;
+  --progress-bar-radius: 999px;
+  border-radius: var(--progress-bar-radius);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  container-type: inline-size;
+  --progress-bar-indeterminate-size: 32%;
+  --progress-bar-indeterminate-animation-duration: 1.4s;
+}
+
+.vice-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.vice-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--vice-pink) 0%, var(--vice-ivory) 100%);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 160ms linear;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+.vice-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--vice-pink) 0%, var(--vice-ivory) 100%);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 160ms linear;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+.vice-progress:indeterminate {
+  --progress-bar-animation: vice-progress-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+
+@keyframes vice-progress-indeterminate {
+  from,
+  to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+.changelog-link {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vice-pink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.changelog-link:hover {
+  text-decoration: underline;
+}
+
+.path-display {
+  margin: 0 0 14px 0;
+  padding: 8px 10px;
+  background: rgba(24, 6, 38, 0.42);
+  border-left: 3px solid var(--vice-lilac);
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 0.82rem;
+  color: var(--vice-ivory);
+  word-break: break-all;
+}
+
+/* ==========================================================================
+   Footer Action Prompts Bar
+   ========================================================================== */
+
+.launcher-footer {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 44px 18px 36px;
+}
+
+.footer-status {
+  min-width: 0;
+  font-size: calc(0.88rem * var(--ui-scale));
+  color: var(--vice-pink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-status.is-subtle {
+  color: rgba(213, 162, 212, 0.85);
+}
+
+.footer-prompts {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+
+.footer-prompt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--vice-white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.04rem * var(--ui-scale));
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.footer-prompt-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.prompt-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1.5px solid var(--vice-white);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: condensed;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--vice-white);
+}
+
+.prompt-keycap.is-circle {
+  width: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--vice-white);
+  color: var(--vice-ink);
+  border-color: var(--vice-white);
+}
+
+/* ==========================================================================
+   Full-Screen Reset Dialog (LARP look.rs style)
+   ========================================================================== */
+
+.vice-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(114, 58, 96, 0.96);
+  color: var(--vice-white);
+}
+
+.vice-dialog::backdrop {
+  background: rgba(36, 0, 56, 0.6);
+}
+
+.vice-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 40px 48px 24px 48px;
+}
+
+.vice-dialog-body {
+  margin: auto 0 auto clamp(40px, 16vw, 240px);
+  max-width: 620px;
+}
+
+.vice-dialog-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.vice-dialog-rule {
+  height: 2px;
+  width: 100%;
+  margin: 18px 0 24px 0;
+  background: linear-gradient(90deg, var(--vice-pink) 0%, rgba(253, 116, 175, 0.15) 100%);
+}
+
+.vice-dialog-text {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.vice-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 28px;
+}
+
+/* ==========================================================================
+   Forced Colors & Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .vice-tab[aria-selected="true"]::after {
+    border-block-end: 3px solid Highlight;
+  }
+
+  .option-row.is-selected {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.vice-progress),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .vice-progress {
+    --progress-bar-indeterminate-animation-duration: 10s;
+  }
+}
