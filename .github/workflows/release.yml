@@ -63,20 +63,57 @@ jobs:
       - name: Build renderer and Electron bundles
         run: pnpm run build
 
-      - name: Package and publish Windows NSIS release
+      - name: Package Windows NSIS installer and update metadata
+        shell: bash
+        run: |
+          pnpm exec electron-builder --win --publish never
+          ls -la release/
+
+      - name: Publish GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="v${PKG_VERSION}"
             RELEASE_TYPE="${{ inputs.release_type }}"
-          elif [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            RELEASE_TYPE="prerelease"
           else
-            RELEASE_TYPE="release"
+            TAG="$GITHUB_REF_NAME"
+            if [[ "$TAG" == *-* ]]; then
+              RELEASE_TYPE="prerelease"
+            else
+              RELEASE_TYPE="release"
+            fi
           fi
-          echo "Publishing release with releaseType=$RELEASE_TYPE"
-          pnpm exec electron-builder --win --publish always -c.publish.releaseType="$RELEASE_TYPE"
+
+          # Normalize filenames to match the URLs electron-builder writes into latest.yml
+          shopt -s nullglob
+          UPLOAD_FILES=()
+          for f in release/*.exe release/*.blockmap; do
+            base="$(basename "$f")"
+            safe="${base// /-}"
+            if [ "$base" != "$safe" ]; then
+              mv "$f" "release/$safe"
+            fi
+            UPLOAD_FILES+=("release/$safe")
+          done
+          UPLOAD_FILES+=("release/latest.yml")
+
+          FLAGS=(--title "$TAG" --generate-notes)
+          if [ "$RELEASE_TYPE" = "draft" ]; then
+            FLAGS+=(--draft)
+          elif [ "$RELEASE_TYPE" = "prerelease" ]; then
+            FLAGS+=(--prerelease)
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Updating existing release $TAG..."
+            gh release upload "$TAG" "${UPLOAD_FILES[@]}" --clobber
+          else
+            echo "Creating $RELEASE_TYPE release $TAG..."
+            gh release create "$TAG" "${UPLOAD_FILES[@]}" "${FLAGS[@]}"
+          fi
 
       - name: Upload installer and update metadata artifacts
         uses: actions/upload-artifact@v4
