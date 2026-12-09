@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+NODE_BIN_DIR="$HOME/.local/opt/node/bin"
+
+if [ -d "$NODE_BIN_DIR" ]; then
+  for profile in "$HOME/.bash_profile" "$HOME/.profile" "$HOME/.bashrc"; do
+    [ -f "$profile" ] || touch "$profile"
+    if ! grep -Fq "$NODE_BIN_DIR" "$profile"; then
+      printf '\n# Node.js 22 (orb resume)\nexport PATH="%s:$PATH"\n' "$NODE_BIN_DIR" >> "$profile"
+    fi
+  done
+fi

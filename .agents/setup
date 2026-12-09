@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+NODE_VERSION="22.24.0"
+NODE_BASE_DIR="$HOME/.local/opt"
+NODE_VERSION_DIR="$NODE_BASE_DIR/node-v${NODE_VERSION}"
+NODE_LINK_DIR="$NODE_BASE_DIR/node"
+NODE_BIN_DIR="$NODE_LINK_DIR/bin"
+
+log_step() {
+  printf '[setup] %s\n' "$*"
+}
+
+run_timed() {
+  local label="$1"
+  shift
+  local start_s end_s elapsed_s
+  start_s="$(date +%s)"
+  log_step "Starting: $label"
+  "$@"
+  end_s="$(date +%s)"
+  elapsed_s=$((end_s - start_s))
+  log_step "Finished: $label (${elapsed_s}s)"
+}
+
+ensure_path_entry() {
+  local profile="$1"
+  [ -f "$profile" ] || touch "$profile"
+  if ! grep -Fq "$NODE_BIN_DIR" "$profile"; then
+    printf '\n# Node.js v%s (orb setup)\nexport PATH="%s:$PATH"\n' "$NODE_VERSION" "$NODE_BIN_DIR" >> "$profile"
+  fi
+}
+
+install_node() {
+  if [ -x "$NODE_VERSION_DIR/bin/node" ] && [ "$("$NODE_VERSION_DIR/bin/node" -v)" = "v${NODE_VERSION}" ]; then
+    ln -sfn "$NODE_VERSION_DIR" "$NODE_LINK_DIR"
+    log_step "Node.js v${NODE_VERSION} already installed at $NODE_VERSION_DIR"
+    return 0
+  fi
+
+  local arch
+  case "$(uname -m)" in
+    aarch64|arm64) arch="arm64" ;;
+    x86_64|amd64) arch="x64" ;;
+    *)
+      printf '[setup] Unsupported CPU architecture: %s\n' "$(uname -m)" >&2
+      return 1
+      ;;
+  esac
+
+  local url="https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${arch}.tar.xz"
+  mkdir -p "$NODE_BASE_DIR"
+  local tmp_dir
+  tmp_dir="$(mktemp -d "$NODE_BASE_DIR/.node-v${NODE_VERSION}.XXXXXX")"
+  if ! curl -fsSL --compressed "$url" | tar -xJ --strip-components=1 -C "$tmp_dir"; then
+    rm -rf "$tmp_dir"
+    return 1
+  fi
+  rm -rf "$NODE_VERSION_DIR"
+  mv "$tmp_dir" "$NODE_VERSION_DIR"
+  ln -sfn "$NODE_VERSION_DIR" "$NODE_LINK_DIR"
+  log_step "Installed Node.js $("$NODE_BIN_DIR/node" -v) to $NODE_VERSION_DIR"
+}
+
+install_deps() {
+  if ! command -v pnpm >/dev/null 2>&1; then
+    printf '[setup] pnpm is not installed on PATH\n' >&2
+    return 1
+  fi
+
+  pnpm install --frozen-lockfile
+
+  if ! node -e "require('electron')" >/dev/null 2>&1; then
+    log_step "Electron binary missing; running electron install script"
+    node node_modules/electron/install.js
+    node -e "require('electron')" >/dev/null
+  fi
+}
+
+run_timed "Install Node.js v${NODE_VERSION}" install_node
+
+export PATH="$NODE_BIN_DIR:$PATH"
+ensure_path_entry "$HOME/.bash_profile"
+ensure_path_entry "$HOME/.profile"
+ensure_path_entry "$HOME/.bashrc"
+
+run_timed "Install pnpm dependencies" install_deps
+
+log_step "Ready: node $(node -v), pnpm $(pnpm -v)"
