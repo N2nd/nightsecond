@@ -1,5 +1,6 @@
 import type { LarpSnapshot } from '../../electron/larpTypes';
-import { formatBytes } from '../data/launcherData';
+import type { UpdaterState } from '../../electron/updater';
+import { formatBytes, isLauncherUpdateItem } from '../data/launcherData';
 import type { LauncherItem } from '../data/launcherData';
 
 interface DetailPanelProps {
@@ -7,12 +8,38 @@ interface DetailPanelProps {
   item: LauncherItem;
   currentValue: number | boolean | undefined;
   snapshot: LarpSnapshot;
+  updaterState: UpdaterState;
   isBusy: boolean;
   onPickChoice: (itemId: string, index: number) => void;
   onLaunch: () => void;
   onInstallOrUpdate: () => void;
   onCheckUpdates: () => void;
+  onOpenLarpDir: () => void;
+  onCheckLauncherUpdates: () => void;
+  onDownloadLauncherUpdate: () => void;
+  onInstallLauncherUpdate: () => void;
   onOpenReleasePage: (url: string) => void;
+}
+
+function getLauncherStatusText(updaterState: UpdaterState): string {
+  switch (updaterState.status) {
+    case 'checking':
+      return 'Checking…';
+    case 'available':
+      return updaterState.availableVersion
+        ? `v${updaterState.availableVersion} Ready`
+        : 'Update Available';
+    case 'downloading':
+      return `Downloading ${updaterState.progress}%`;
+    case 'downloaded':
+      return 'Restart to Update';
+    case 'not-available':
+      return 'Up to Date';
+    case 'error':
+      return 'Check Failed';
+    default:
+      return 'Up to Date';
+  }
 }
 
 export function DetailPanel({
@@ -20,23 +47,32 @@ export function DetailPanel({
   item,
   currentValue,
   snapshot,
+  updaterState,
   isBusy,
   onPickChoice,
   onLaunch,
   onInstallOrUpdate,
   onCheckUpdates,
+  onOpenLarpDir,
+  onCheckLauncherUpdates,
+  onDownloadLauncherUpdate,
+  onInstallLauncherUpdate,
   onOpenReleasePage,
 }: DetailPanelProps) {
-  const { config, install, latestRelease, status, updateAvailable, nextPackageMode } = snapshot;
+  const { config, install, latestRelease, status, updateAvailable } = snapshot;
   const consoleLabel = config.consoleProfile === 'series-s' ? 'Xbox Series S' : 'Xbox Series X';
-  const showProgress =
+  const isLauncherItem = isLauncherUpdateItem(item.id);
+  const launcherBusy =
+    updaterState.status === 'checking' || updaterState.status === 'downloading';
+
+  const showLarpProgress =
     status.stage === 'checking' ||
     status.stage === 'downloading' ||
     status.stage === 'verifying' ||
     status.stage === 'extracting' ||
     status.stage === 'launching';
 
-  const progressStats =
+  const larpProgressStats =
     status.stage === 'downloading' && status.totalBytes > 0
       ? `${formatBytes(status.receivedBytes)} / ${formatBytes(status.totalBytes)}${
           status.bytesPerSecond > 0 ? ` · ${formatBytes(status.bytesPerSecond)}/s` : ''
@@ -45,16 +81,22 @@ export function DetailPanel({
         ? `${status.progress}%`
         : '';
 
-  const nextAsset =
-    nextPackageMode === 'full'
-      ? latestRelease?.fullAsset
-      : (latestRelease?.updateAsset ?? latestRelease?.fullAsset);
+  const launcherProgressStats =
+    updaterState.status === 'downloading' && updaterState.totalBytes > 0
+      ? `${formatBytes(updaterState.transferredBytes)} / ${formatBytes(updaterState.totalBytes)}${
+          updaterState.bytesPerSecond > 0
+            ? ` · ${formatBytes(updaterState.bytesPerSecond)}/s`
+            : ''
+        }`
+      : updaterState.status === 'downloading'
+        ? `${updaterState.progress}%`
+        : '';
 
-  const updateModeText = !install.hasFullInstall
-    ? 'First Install (FULL.zip)'
+  const installStatusText = !install.hasFullInstall
+    ? 'Ready to Install'
     : updateAvailable
-      ? 'Incremental (UPDATE.zip)'
-      : 'Up to date';
+      ? 'Update Available'
+      : 'Up to Date';
 
   const primaryBtnLabel =
     status.stage === 'running'
@@ -63,21 +105,93 @@ export function DetailPanel({
         ? status.stage === 'downloading'
           ? 'Downloading…'
           : status.stage === 'extracting'
-            ? 'Extracting…'
+            ? 'Installing…'
             : 'Working…'
         : !install.hasFullInstall
-          ? 'Install & Launch'
-          : 'Launch LARP';
+          ? 'Install & Play'
+          : 'Play';
 
   const secondaryBtnLabel = !install.hasFullInstall
-    ? 'Install Full'
+    ? 'Install Now'
     : updateAvailable
       ? 'Update Now'
       : 'Check Updates';
 
-  const secondaryAction = !install.hasFullInstall || updateAvailable
-    ? onInstallOrUpdate
-    : onCheckUpdates;
+  const secondaryAction =
+    !install.hasFullInstall || updateAvailable ? onInstallOrUpdate : onCheckUpdates;
+
+  const launcherPrimaryLabel =
+    updaterState.status === 'downloaded'
+      ? 'Restart & Install'
+      : updaterState.status === 'available'
+        ? `Download v${updaterState.availableVersion ?? ''}`.trim()
+        : updaterState.status === 'downloading'
+          ? `Downloading ${updaterState.progress}%`
+          : updaterState.status === 'checking'
+            ? 'Checking…'
+            : 'Check Updates';
+
+  const handleLauncherPrimaryAction = () => {
+    if (updaterState.status === 'downloaded') {
+      onInstallLauncherUpdate();
+    } else if (updaterState.status === 'available') {
+      onDownloadLauncherUpdate();
+    } else {
+      onCheckLauncherUpdates();
+    }
+  };
+
+  const showUpdatesProgress =
+    (isLauncherItem && launcherBusy) ||
+    (!isLauncherItem && showLarpProgress) ||
+    launcherBusy ||
+    showLarpProgress;
+
+  const activeProgressMessage =
+    isLauncherItem && launcherBusy
+      ? updaterState.message
+      : !isLauncherItem && showLarpProgress
+        ? status.message
+        : launcherBusy
+          ? updaterState.message
+          : status.message;
+
+  const activeProgressStats =
+    isLauncherItem && launcherBusy
+      ? launcherProgressStats
+      : !isLauncherItem && showLarpProgress
+        ? larpProgressStats
+        : launcherBusy
+          ? launcherProgressStats
+          : larpProgressStats;
+
+  const activeProgressValue =
+    isLauncherItem && launcherBusy
+      ? updaterState.status === 'downloading'
+        ? updaterState.progress
+        : undefined
+      : !isLauncherItem && showLarpProgress
+        ? (status.progress ?? undefined)
+        : launcherBusy
+          ? updaterState.status === 'downloading'
+            ? updaterState.progress
+            : undefined
+          : (status.progress ?? undefined);
+
+  const larpPrimaryLabel = isBusy
+    ? status.stage === 'downloading'
+      ? 'Downloading…'
+      : status.stage === 'extracting'
+        ? 'Installing…'
+        : 'Working…'
+    : !install.hasFullInstall
+      ? 'Install LARP'
+      : updateAvailable
+        ? 'Update LARP'
+        : 'Check Updates';
+
+  const larpPrimaryAction =
+    !install.hasFullInstall || updateAvailable ? onInstallOrUpdate : onCheckUpdates;
 
   return (
     <aside className="detail-column" aria-label="Selected option details">
@@ -132,50 +246,59 @@ export function DetailPanel({
 
       {item.id === 'game_directory' && install.gameDir && !install.gameExeFound && (
         <p className="detail-note-pink">
-          game_scarlett_master.exe was not found in this folder. Pick your unpacked game directory.
+          Game files were not found in this folder. Please select the folder containing your game.
         </p>
       )}
 
       {item.id === 'installed_runtime' && install.buildSummary && (
-        <p className="detail-note-plain">Local build: {install.buildSummary}</p>
+        <p className="detail-note-plain">Installed build: {install.buildSummary}</p>
+      )}
+
+      {isLauncherItem && updaterState.status === 'error' && (
+        <p className="detail-note-pink">{updaterState.message}</p>
       )}
 
       {item.plainNote && <p className="detail-note-plain">{item.plainNote}</p>}
 
-      {activeTabId === 'updates' && showProgress && (
-        <div className="progress-panel">
-          <div className="progress-header">
-            <span className="progress-label">{status.message}</span>
-            {progressStats && <span className="progress-stats">{progressStats}</span>}
+      {isLauncherItem && updaterState.availableVersion && (
+        <section className="changelog-card" aria-label="Available launcher release">
+          <div className="changelog-header">
+            <span className="changelog-tag">
+              {updaterState.releaseName ?? `Launcher v${updaterState.availableVersion}`}
+            </span>
+            {updaterState.releaseDate && (
+              <span className="changelog-date">{updaterState.releaseDate.slice(0, 10)}</span>
+            )}
           </div>
-          <progress
-            className="vice-progress"
-            max={100}
-            value={status.progress ?? undefined}
-            aria-label={status.message}
-          />
-        </div>
+
+          {updaterState.releaseNotes.length > 0 ? (
+            <ul className="changelog-list">
+              {updaterState.releaseNotes.map((entry) => (
+                <li key={entry}>{entry}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="detail-note-plain">
+              A new version of the launcher is ready to download.
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="changelog-link"
+            onClick={() => onOpenReleasePage(updaterState.repoUrl)}
+          >
+            View Release Notes ↗
+          </button>
+        </section>
       )}
 
       {item.showChangelog && latestRelease && (
-        <section className="changelog-card" aria-label="Latest GitHub release">
+        <section className="changelog-card" aria-label="Latest release">
           <div className="changelog-header">
-            <span className="changelog-tag">
-              {latestRelease.name}
-              {latestRelease.cacheImpact ? ` · Cache: ${latestRelease.cacheImpact}` : ''}
-            </span>
-            <span className="changelog-date">
-              {latestRelease.publishedAt.slice(0, 10)}
-            </span>
+            <span className="changelog-tag">{latestRelease.name}</span>
+            <span className="changelog-date">{latestRelease.publishedAt.slice(0, 10)}</span>
           </div>
-
-          {nextAsset && (
-            <p className="detail-note-plain" style={{ marginBottom: 10 }}>
-              Next package:{' '}
-              <code className="detail-env-code">{nextAsset.name}</code> (
-              {formatBytes(nextAsset.size)})
-            </p>
-          )}
 
           {latestRelease.highlights.length > 0 && (
             <ul className="changelog-list">
@@ -190,19 +313,112 @@ export function DetailPanel({
             className="changelog-link"
             onClick={() => onOpenReleasePage(latestRelease.htmlUrl)}
           >
-            Open Release on GitHub ↗
+            View Release Notes ↗
           </button>
         </section>
+      )}
+
+      {activeTabId === 'updates' && (
+        <div className="launch-dock">
+          <div className="launch-summary-card">
+            {showUpdatesProgress && (
+              <div className="progress-panel">
+                <div className="progress-header">
+                  <span className="progress-label">{activeProgressMessage}</span>
+                  {activeProgressStats && (
+                    <span className="progress-stats">{activeProgressStats}</span>
+                  )}
+                </div>
+                <progress
+                  className="vice-progress"
+                  max={100}
+                  value={activeProgressValue}
+                  aria-label={activeProgressMessage}
+                />
+              </div>
+            )}
+
+            <div className="launch-meta-grid">
+              <div className="launch-meta-item">
+                <span className="launch-meta-label">Launcher</span>
+                <span className="launch-meta-value">
+                  v{updaterState.currentVersion}
+                  {updaterState.availableVersion ? ` → v${updaterState.availableVersion}` : ''}
+                </span>
+              </div>
+              <div className="launch-meta-item">
+                <span className="launch-meta-label">Status</span>
+                <span className="launch-meta-value">{getLauncherStatusText(updaterState)}</span>
+              </div>
+              <div className="launch-meta-item">
+                <span className="launch-meta-label">LARP</span>
+                <span className="launch-meta-value">
+                  {install.hasFullInstall
+                    ? (install.installedVersion ?? 'Installed')
+                    : 'Not Installed'}
+                </span>
+              </div>
+              <div className="launch-meta-item">
+                <span className="launch-meta-label">Latest Version</span>
+                <span className="launch-meta-value">
+                  {latestRelease ? latestRelease.tagName : 'Not Checked'}
+                </span>
+              </div>
+            </div>
+
+            {isLauncherItem ? (
+              <div className="launch-actions">
+                <button
+                  type="button"
+                  className="btn-vice-primary"
+                  disabled={launcherBusy}
+                  onClick={handleLauncherPrimaryAction}
+                >
+                  {launcherPrimaryLabel}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-vice-secondary"
+                  onClick={() => onOpenReleasePage(updaterState.repoUrl)}
+                >
+                  Release Notes ↗
+                </button>
+              </div>
+            ) : (
+              <div className="launch-actions">
+                <button
+                  type="button"
+                  className="btn-vice-primary"
+                  disabled={isBusy || status.stage === 'running'}
+                  onClick={larpPrimaryAction}
+                >
+                  {larpPrimaryLabel}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-vice-secondary"
+                  onClick={onOpenLarpDir}
+                >
+                  Open Folder
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {activeTabId === 'play' && (
         <div className="launch-dock">
           <div className="launch-summary-card">
-            {showProgress && (
+            {showLarpProgress && (
               <div className="progress-panel">
                 <div className="progress-header">
                   <span className="progress-label">{status.message}</span>
-                  {progressStats && <span className="progress-stats">{progressStats}</span>}
+                  {larpProgressStats && (
+                    <span className="progress-stats">{larpProgressStats}</span>
+                  )}
                 </div>
                 <progress
                   className="vice-progress"
@@ -215,11 +431,11 @@ export function DetailPanel({
 
             <div className="launch-meta-grid">
               <div className="launch-meta-item">
-                <span className="launch-meta-label">Console Profile</span>
+                <span className="launch-meta-label">Console Mode</span>
                 <span className="launch-meta-value">{consoleLabel}</span>
               </div>
               <div className="launch-meta-item">
-                <span className="launch-meta-label">Installed Build</span>
+                <span className="launch-meta-label">Installed</span>
                 <span className="launch-meta-value">
                   {install.hasFullInstall
                     ? (install.installedVersion ?? 'Installed')
@@ -227,14 +443,14 @@ export function DetailPanel({
                 </span>
               </div>
               <div className="launch-meta-item">
-                <span className="launch-meta-label">Latest on GitHub</span>
+                <span className="launch-meta-label">Latest Version</span>
                 <span className="launch-meta-value">
                   {latestRelease ? latestRelease.tagName : 'Checking…'}
                 </span>
               </div>
               <div className="launch-meta-item">
-                <span className="launch-meta-label">Update Mode</span>
-                <span className="launch-meta-value">{updateModeText}</span>
+                <span className="launch-meta-label">Status</span>
+                <span className="launch-meta-value">{installStatusText}</span>
               </div>
             </div>
 

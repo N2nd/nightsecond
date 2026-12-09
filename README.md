@@ -28,7 +28,7 @@ A Vice City themed desktop launcher for LARP with Xbox Series X|S profiles, incr
 | Xbox Series X\|S profiles | Switches between Xbox Series X (16 GB+ VRAM) and Xbox Series S (8 to 12 GB VRAM), writes `game-dir.txt` as UTF-8 without BOM, and launches via `bin\launch.ps1`. |
 | Release channels | Supports Stable (Windows) for NVIDIA GPUs and AMD Test (Windows AMD) for AMD Radeon builds. |
 | Keyboard-first UI | Navigates tabs, choices, toggles, and actions from the keyboard or mouse inside a custom frameless Electron window. |
-| Launcher auto-updater | Uses `electron-updater` against GitHub Releases for packaged Windows installers. |
+| Launcher auto-updater | Checks `N2nd/nightsecond` Releases via `electron-updater`, downloads `.blockmap` deltas with live progress, and restarts cleanly to apply updates from the Updates tab. |
 
 ## Updates View
 
@@ -68,6 +68,20 @@ pnpm run dev
 | `pnpm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
 | `pnpm run build` | Build the renderer (`dist/`) and Electron bundles (`dist-electron/`) |
 | `pnpm run dist:win` | Build and package the Windows x64 NSIS installer into `release/` |
+| `pnpm run dist:win:publish` | Build, package, and publish the Windows release to GitHub |
+
+## CI and Automated Releases
+
+- Continuous integration (`.github/workflows/ci.yml`) runs `pnpm run typecheck` and `pnpm run build` on every push to `main` and every pull request.
+- Release automation (`.github/workflows/release.yml`) runs on `windows-latest` whenever a `v*` tag is pushed (or via manual `workflow_dispatch`). It verifies the tag matches `package.json`, builds the Windows NSIS installer, `.blockmap`, and `latest.yml`, and publishes them to GitHub Releases on `N2nd/nightsecond` so installed launchers pick up updates automatically. Tags containing a hyphen (for example `v0.2.0-beta.1`) publish as prereleases.
+
+To cut a release:
+
+```bash
+# 1. Bump "version" in package.json (for example to 0.2.0) and commit
+git tag v0.2.0
+git push origin main --tags
+```
 
 ## Project Structure
 

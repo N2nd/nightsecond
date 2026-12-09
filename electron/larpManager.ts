@@ -518,7 +518,7 @@ export class LarpManager {
     this.busy = true;
     this.setStatus({
       stage: 'checking',
-      message: 'Checking github.com/gamingwithhomie/larp for releases…',
+      message: 'Checking for updates…',
       progress: null,
       fileName: null,
       packageMode: null,
@@ -534,15 +534,13 @@ export class LarpManager {
       });
 
       if (!response.ok) {
-        throw new Error(`GitHub API returned HTTP ${response.status} ${response.statusText}`);
+        throw new Error(`Server returned status ${response.status}`);
       }
 
       const releases = (await response.json()) as GitHubApiRelease[];
       const matched = selectReleaseForChannel(releases, this.config.releaseChannel);
       if (!matched) {
-        throw new Error(
-          `No Windows release archive found for the ${this.config.releaseChannel} channel.`,
-        );
+        throw new Error('No download is available right now. Please try again later.');
       }
 
       this.latestRelease = matched;
@@ -550,9 +548,9 @@ export class LarpManager {
 
       const snap = this.getSnapshot();
       const message = !snap.install.hasFullInstall
-        ? `Ready for first install: ${matched.tagName} (FULL zip)`
+        ? `Ready to install LARP ${matched.tagName}.`
         : snap.updateAvailable
-          ? `Update available: ${snap.install.installedVersion ?? 'local'} → ${matched.tagName} (UPDATE zip)`
+          ? `Update available: LARP ${matched.tagName}.`
           : `LARP ${matched.tagName} is up to date.`;
 
       this.setStatus({
@@ -620,9 +618,7 @@ export class LarpManager {
       this.setStatus({
         stage: 'downloading',
         message:
-          mode === 'full'
-            ? `First install: downloading ${asset.name}…`
-            : `Updating: downloading ${asset.name}…`,
+          mode === 'full' ? 'Downloading LARP…' : 'Downloading update…',
         progress: 0,
         receivedBytes: 0,
         totalBytes: asset.size,
@@ -682,7 +678,7 @@ export class LarpManager {
       if (asset.sha256) {
         this.setStatus({
           stage: 'verifying',
-          message: `Verifying SHA-256 checksum for ${asset.name}…`,
+          message: 'Verifying download…',
           progress: null,
           fileName: asset.name,
           packageMode: mode,
@@ -690,18 +686,14 @@ export class LarpManager {
 
         const actualHash = await computeFileSha256(tempZipPath);
         if (actualHash !== asset.sha256) {
-          throw new Error(
-            `Checksum mismatch for ${asset.name}. Please retry the download.`,
-          );
+          throw new Error('Downloaded file was corrupted. Please try again.');
         }
       }
 
       this.setStatus({
         stage: 'extracting',
         message:
-          mode === 'full'
-            ? `Extracting full LARP package to ${this.config.larpDir}…`
-            : `Applying update over existing LARP folder…`,
+          mode === 'full' ? 'Installing LARP…' : 'Applying update…',
         progress: 0,
         fileName: asset.name,
         packageMode: mode,
@@ -747,8 +739,8 @@ export class LarpManager {
         stage: 'idle',
         message:
           mode === 'full'
-            ? `Installed LARP ${release.tagName} (FULL package).`
-            : `Updated LARP to ${release.tagName} (saves, cache & INI kept intact).`,
+            ? `LARP ${release.tagName} is installed and ready.`
+            : `Updated to LARP ${release.tagName}.`,
         progress: null,
         receivedBytes: 0,
         totalBytes: 0,
@@ -821,7 +813,7 @@ export class LarpManager {
     if (!gameDir) {
       this.setStatus({
         stage: 'error',
-        message: 'Select your Game Directory (containing game_scarlett_master.exe) before launching.',
+        message: 'Select your Game Folder before playing.',
         progress: null,
       });
       return this.getSnapshot();
@@ -831,7 +823,7 @@ export class LarpManager {
     if (!fs.existsSync(gameExe)) {
       this.setStatus({
         stage: 'error',
-        message: `game_scarlett_master.exe not found in "${gameDir}". Pick your unpacked game folder.`,
+        message: 'Game files were not found in that folder. Please select your Game Folder.',
         progress: null,
       });
       return this.getSnapshot();
@@ -906,7 +898,7 @@ export class LarpManager {
 
       this.setStatus({
         stage: 'running',
-        message: `Running LARP (${profileLabel}) — wait for shader compilation before inputs unlock.`,
+        message: `Running LARP (${profileLabel}) — first launch may take a moment to load.`,
         runningProfile: profile,
       });
 
@@ -929,10 +921,10 @@ export class LarpManager {
             lastExitCode: code ?? 0,
           });
         } else {
-          const hint = lastErrorLine ? ` (${lastErrorLine})` : ' — check logs\\play.log';
+          const hint = lastErrorLine ? ` (${lastErrorLine})` : '';
           this.setStatus({
             stage: 'error',
-            message: `LARP exited with code ${code}${hint}`,
+            message: `LARP closed unexpectedly (code ${code})${hint}`,
             runningProfile: null,
             lastExitCode: code,
           });

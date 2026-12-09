@@ -1,4 +1,5 @@
 import type { LarpSnapshot } from '../../electron/larpTypes';
+import type { UpdaterState } from '../../electron/updater';
 
 export type PromptStyle = 'kbm' | 'xbox' | 'playstation';
 
@@ -50,67 +51,65 @@ export const LAUNCHER_TABS: LauncherTab[] = [
     sections: [
       {
         id: 'launch',
-        title: 'Launch',
+        title: 'Play',
         items: [
           {
             id: 'launch_game',
             kind: 'action',
             label: 'Launch LARP',
             description:
-              'Starts LARP with your selected Xbox Series profile. On first launch, the launcher automatically downloads and extracts the latest FULL package; on later updates, it downloads the smaller UPDATE zip and replaces only the updated files.',
-            highlightLabel: 'README Launch Flow:',
+              'Starts the game with your chosen console mode. If this is your first time playing, everything needed is downloaded and set up automatically.',
+            highlightLabel: 'Automatic Setup:',
             highlightText:
-              'Runs bin\\launch.ps1 (matching series-x.cmd / series-s.cmd) with game-dir.txt written as UTF-8 without BOM.',
+              'Downloads, updates, and launches everything for you with one click.',
           },
           {
             id: 'console_profile',
             kind: 'choice',
-            label: 'Console Profile',
+            label: 'Console Mode',
             choices: ['Xbox Series X', 'Xbox Series S'],
             defaultIndex: 0,
             description:
-              'Selects whether LARP runs as Xbox Series X (series-x.cmd) or Xbox Series S (series-s.cmd / -SeriesS).',
-            highlightLabel: 'VRAM Guide (README):',
+              'Choose whether the game runs in Xbox Series X or Xbox Series S quality mode.',
+            highlightLabel: 'Graphics Memory Guide:',
             highlightText:
-              'Use Xbox Series X for 16 GB+ VRAM cards, or Xbox Series S for 8–12 GB VRAM GPUs.',
+              'Pick Xbox Series X if your graphics card has 16 GB or more of video memory, or Xbox Series S for 8 to 12 GB.',
           },
           {
             id: 'auto_update_on_launch',
             kind: 'switch',
-            label: 'Auto-Update Before Launch',
+            label: 'Auto-Update Before Playing',
             defaultValue: true,
             description:
-              'Automatically checks github.com/gamingwithhomie/larp before starting the game and applies FULL or UPDATE zips when a newer build is available.',
-            highlightLabel: 'Saves & Cache Protected:',
+              'Automatically checks for and installs the newest LARP updates each time you start the game.',
+            highlightLabel: 'Saves & Settings Safe:',
             highlightText:
-              'Updating replaces bin\\larp.exe, bin\\shader-replace, and scripts while keeping options.ini, controls.ini, game-dir.txt, cache\\, and data\\ untouched.',
+              'Updating never touches your saves, controls, or settings.',
           },
         ],
       },
       {
         id: 'folders',
-        title: 'Paths',
+        title: 'Folders',
         items: [
           {
             id: 'game_directory',
             kind: 'action',
-            label: 'Game Directory',
-            description:
-              'Select the folder containing your unpacked user-supplied game_scarlett_master.exe and .rpf archives.',
-            highlightLabel: 'game-dir.txt:',
+            label: 'Game Folder',
+            description: 'Choose the folder where your game files are stored.',
+            highlightLabel: 'Saved Automatically:',
             highlightText:
-              'Automatically saved as UTF-8 without BOM inside your LARP folder, matching configure.cmd.',
-            plainNote: 'LARP contains no proprietary game files or assets.',
+              'Remembered automatically so you only have to pick it once.',
+            plainNote: 'You must supply your own game files.',
           },
           {
             id: 'larp_directory',
             kind: 'action',
-            label: 'LARP Folder',
-            description:
-              'Local directory where the LARP runtime is extracted and updated. Point this at an existing Larp\\ folder to update it with UPDATE.zip instead of downloading a full package.',
-            highlightLabel: 'Auto-Detection:',
+            label: 'Install Folder',
+            description: 'Choose where LARP is installed on your PC.',
+            highlightLabel: 'Keeps Your Data:',
             highlightText:
-              'If bin\\larp.exe, bin\\dlss, bin\\fsr, bin\\D3D12, and bin\\shader-replace exist, updates use UPDATE.zip automatically.',
+              'Choosing an existing folder updates it without losing your saves or settings.',
           },
         ],
       },
@@ -121,62 +120,100 @@ export const LAUNCHER_TABS: LauncherTab[] = [
     label: 'Updates',
     sections: [
       {
+        id: 'launcher_updates',
+        title: 'Launcher',
+        items: [
+          {
+            id: 'launcher_version',
+            kind: 'action',
+            label: 'Launcher Version',
+            description:
+              'Shows your installed launcher version and whether a newer version is available.',
+            highlightLabel: 'Safe Updates:',
+            highlightText:
+              'Updating the launcher never touches your game files, saves, or settings.',
+          },
+          {
+            id: 'check_launcher_updates',
+            kind: 'action',
+            label: 'Check for Launcher Updates',
+            description:
+              'Checks online to see if a newer version of the launcher is ready.',
+          },
+          {
+            id: 'download_or_install_launcher',
+            kind: 'action',
+            label: 'Update Launcher',
+            description:
+              'Downloads a launcher update when available and restarts the app to finish installing.',
+            highlightLabel: 'Quick Restart:',
+            highlightText:
+              'The launcher closes and reopens automatically once the update is ready.',
+          },
+          {
+            id: 'open_launcher_releases',
+            kind: 'action',
+            label: 'Release Notes',
+            description:
+              'Opens the launcher release notes in your browser to see what changed.',
+          },
+        ],
+      },
+      {
         id: 'repo_updates',
-        title: 'LARP Repository (GitHub)',
+        title: 'LARP',
         items: [
           {
             id: 'installed_runtime',
             kind: 'action',
-            label: 'Installed LARP Runtime',
+            label: 'Installed Version',
             showChangelog: true,
             description:
-              'Shows the version currently detected in your LARP folder (from BUILD.txt / launcher metadata) compared to the latest release on github.com/gamingwithhomie/larp.',
+              'Shows the LARP version installed on your PC compared to the latest available release.',
           },
           {
             id: 'release_channel',
             kind: 'choice',
-            label: 'Release Channel',
-            choices: ['Stable (Windows)', 'AMD Test (Windows AMD)'],
+            label: 'Graphics Card',
+            choices: ['NVIDIA / Standard', 'AMD Radeon'],
             defaultIndex: 0,
             showChangelog: true,
-            description:
-              'Chooses which Windows release track to download from github.com/gamingwithhomie/larp/releases.',
-            highlightLabel: 'Channel Guide:',
+            description: 'Choose the version made for your graphics card.',
+            highlightLabel: 'Which should I pick?',
             highlightText:
-              'NVIDIA users use Stable (Windows). AMD Radeon users should pick AMD Test for AMD-specific shader and compiler fixes.',
+              'Use NVIDIA / Standard for NVIDIA graphics cards, or AMD Radeon for AMD graphics cards.',
           },
           {
             id: 'check_updates_now',
             kind: 'action',
-            label: 'Check GitHub Releases',
+            label: 'Check for Updates',
             showChangelog: true,
             description:
-              'Fetches the latest release metadata, SHA-256 checksums, and release notes directly from github.com/gamingwithhomie/larp.',
+              'Checks online for the newest LARP version and release notes.',
           },
           {
             id: 'install_or_update',
             kind: 'action',
-            label: 'Install / Update LARP',
+            label: 'Install or Update LARP',
             showChangelog: true,
             description:
-              'Downloads the latest FULL.zip on a first install, or the smaller UPDATE.zip if LARP is already installed, verifies SHA-256, and extracts cleanly into your LARP folder.',
-            highlightLabel: 'Non-Destructive Update:',
+              'Downloads and installs the latest version of LARP automatically.',
+            highlightLabel: 'Saves & Settings Safe:',
             highlightText:
-              'Follows INSTALL-UPDATE.txt: replaces updated runtime files while keeping options.ini, controls.ini, game-dir.txt, cache\\, and data\\ untouched.',
+              'Updating keeps your saves, controls, and game settings untouched.',
           },
           {
             id: 'reinstall_full',
             kind: 'action',
-            label: 'Reinstall Full Package (FULL.zip)',
+            label: 'Repair Installation',
             description:
-              'Forces a fresh download and extraction of the complete FULL.zip archive (including bin\\dlss, bin\\fsr, and bin\\D3D12) while still preserving your existing game-dir.txt, options.ini, controls.ini, cache\\, and data\\.',
+              'Downloads a fresh copy of LARP if anything is missing or not working properly, while keeping your saves and settings safe.',
           },
           {
             id: 'open_larp_folder',
             kind: 'action',
-            label: 'Open LARP Folder',
-            description:
-              'Opens your local LARP runtime directory in Windows Explorer to inspect logs\\play.log, options.ini, or cache\\.',
+            label: 'Open Install Folder',
+            description: 'Opens the folder where LARP is installed on your PC.',
           },
         ],
       },
@@ -207,6 +244,36 @@ export function shortenPath(fullPath: string, maxLen = 32): string {
   return candidate.length <= maxLen + 6 ? candidate : `…\\${tail}`;
 }
 
+export const LAUNCHER_UPDATE_ITEM_IDS = new Set([
+  'launcher_version',
+  'check_launcher_updates',
+  'download_or_install_launcher',
+  'open_launcher_releases',
+]);
+
+export function isLauncherUpdateItem(itemId: string): boolean {
+  return LAUNCHER_UPDATE_ITEM_IDS.has(itemId);
+}
+
+export function createFallbackUpdaterState(): UpdaterState {
+  return {
+    status: 'idle',
+    currentVersion: '0.1.0',
+    availableVersion: null,
+    releaseName: null,
+    releaseDate: null,
+    releaseNotes: [],
+    progress: 0,
+    transferredBytes: 0,
+    totalBytes: 0,
+    bytesPerSecond: 0,
+    message: 'Launcher is up to date.',
+    lastCheckedAt: null,
+    isPackaged: false,
+    repoUrl: 'https://github.com/N2nd/nightsecond/releases',
+  };
+}
+
 export function createFallbackSnapshot(): LarpSnapshot {
   return {
     config: {
@@ -233,7 +300,7 @@ export function createFallbackSnapshot(): LarpSnapshot {
     nextPackageMode: 'full',
     status: {
       stage: 'idle',
-      message: 'Ready — run inside Electron to download and launch LARP.',
+      message: 'Ready to play.',
       progress: null,
       receivedBytes: 0,
       totalBytes: 0,

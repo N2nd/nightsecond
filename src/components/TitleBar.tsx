@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { LarpSnapshot } from '../../electron/larpTypes';
+import type { UpdaterState } from '../../electron/updater';
 
 interface TitleBarProps {
   snapshot: LarpSnapshot;
+  updaterState: UpdaterState;
 }
 
-export function TitleBar({ snapshot }: TitleBarProps) {
+export function TitleBar({ snapshot, updaterState }: TitleBarProps) {
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
@@ -36,12 +38,18 @@ export function TitleBar({ snapshot }: TitleBarProps) {
       : snapshot.status.stage === 'downloading'
         ? `DOWNLOADING ${snapshot.status.progress ?? 0}%`
         : snapshot.status.stage === 'extracting'
-          ? `EXTRACTING ${snapshot.status.progress ?? 0}%`
-          : !snapshot.install.hasFullInstall
-            ? 'FIRST INSTALL READY'
-            : snapshot.updateAvailable && snapshot.latestRelease
-              ? `UPDATE ${snapshot.latestRelease.tagName}`
-              : `${snapshot.install.installedVersion ?? 'INSTALLED'} READY`;
+          ? `INSTALLING ${snapshot.status.progress ?? 0}%`
+          : updaterState.status === 'downloading'
+            ? `UPDATING LAUNCHER ${updaterState.progress}%`
+            : updaterState.status === 'downloaded'
+              ? 'RESTART TO UPDATE'
+              : updaterState.status === 'available' && updaterState.availableVersion
+                ? `UPDATE v${updaterState.availableVersion}`
+                : !snapshot.install.hasFullInstall
+                  ? 'READY TO INSTALL'
+                  : snapshot.updateAvailable && snapshot.latestRelease
+                    ? `UPDATE ${snapshot.latestRelease.tagName}`
+                    : 'READY TO PLAY';
 
   return (
     <div className="titlebar">

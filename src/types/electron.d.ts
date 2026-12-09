@@ -28,6 +28,7 @@ export interface LarpLauncherBridge {
   updater: {
     getState: () => Promise<UpdaterState>;
     check: () => Promise<UpdaterState>;
+    download: () => Promise<UpdaterState>;
     install: () => Promise<void>;
     onStatusChanged: (callback: (state: UpdaterState) => void) => () => void;
   };

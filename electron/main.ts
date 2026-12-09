@@ -102,7 +102,7 @@ app.whenReady().then(() => {
     if (!mainWindow) return larpManager!.getSnapshot();
     const current = larpManager!.getSnapshot().config.gameDir;
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Select Unpacked Game Folder (game_scarlett_master.exe)',
+      title: 'Select Game Folder',
       defaultPath: current && fs.existsSync(current) ? current : undefined,
       properties: ['openDirectory'],
     });
@@ -116,7 +116,7 @@ app.whenReady().then(() => {
     if (!mainWindow) return larpManager!.getSnapshot();
     const current = larpManager!.getSnapshot().config.larpDir;
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Select LARP Runtime Folder',
+      title: 'Select Install Folder',
       defaultPath: current && fs.existsSync(current) ? current : undefined,
       properties: ['openDirectory', 'createDirectory'],
     });

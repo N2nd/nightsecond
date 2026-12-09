@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LarpSnapshot } from '../electron/larpTypes';
+import type { UpdaterState } from '../electron/updater';
 import {
   LAUNCHER_TABS,
   createFallbackSnapshot,
+  createFallbackUpdaterState,
   formatBytes,
   getTabItems,
+  isLauncherUpdateItem,
   shortenPath,
 } from './data/launcherData';
 import type { LauncherItem } from './data/launcherData';
@@ -19,6 +22,9 @@ export function App() {
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [selectedRowByTab, setSelectedRowByTab] = useState<Record<string, number>>({});
   const [snapshot, setSnapshot] = useState<LarpSnapshot>(() => createFallbackSnapshot());
+  const [updaterState, setUpdaterState] = useState<UpdaterState>(() =>
+    createFallbackUpdaterState(),
+  );
 
   const rowRefs = useRef<Array<HTMLLIElement | null>>([]);
   const startupCheckedRef = useRef(false);
@@ -38,6 +44,9 @@ export function App() {
     snapshot.status.stage === 'extracting' ||
     snapshot.status.stage === 'launching';
 
+  const isLauncherUpdaterBusy =
+    updaterState.status === 'checking' || updaterState.status === 'downloading';
+
   useEffect(() => {
     const bridge = window.larpLauncher?.larp;
     if (!bridge) return;
@@ -53,6 +62,19 @@ export function App() {
         void bridge.checkUpdates();
       }
     });
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const updater = window.larpLauncher?.updater;
+    if (!updater) return;
+
+    const unsubscribe = updater.onStatusChanged((next) => {
+      setUpdaterState(next);
+    });
+
+    void updater.getState().then(setUpdaterState);
 
     return unsubscribe;
   }, []);
@@ -180,8 +202,70 @@ export function App() {
     [isBusy, snapshot.status.stage],
   );
 
+  const handleOpenExternal = useCallback((url: string) => {
+    const bridge = window.larpLauncher?.larp;
+    if (bridge) {
+      void bridge.openExternal(url);
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }, []);
+
+  const handleCheckLauncherUpdates = useCallback(() => {
+    if (isLauncherUpdaterBusy) return;
+    const updater = window.larpLauncher?.updater;
+    if (updater) {
+      void updater.check().then(setUpdaterState);
+    } else {
+      setUpdaterState((prev) => ({
+        ...prev,
+        status: 'not-available',
+        lastCheckedAt: new Date().toISOString(),
+        message: 'Launcher is up to date.',
+      }));
+    }
+  }, [isLauncherUpdaterBusy]);
+
+  const handleDownloadLauncherUpdate = useCallback(() => {
+    if (isLauncherUpdaterBusy || updaterState.status !== 'available') return;
+    void window.larpLauncher?.updater.download().then(setUpdaterState);
+  }, [isLauncherUpdaterBusy, updaterState.status]);
+
+  const handleInstallLauncherUpdate = useCallback(() => {
+    if (updaterState.status !== 'downloaded') return;
+    void window.larpLauncher?.updater.install();
+  }, [updaterState.status]);
+
+  const handleDownloadOrInstallLauncher = useCallback(() => {
+    if (updaterState.status === 'downloaded') {
+      handleInstallLauncherUpdate();
+    } else if (updaterState.status === 'available') {
+      handleDownloadLauncherUpdate();
+    } else {
+      handleCheckLauncherUpdates();
+    }
+  }, [
+    handleCheckLauncherUpdates,
+    handleDownloadLauncherUpdate,
+    handleInstallLauncherUpdate,
+    updaterState.status,
+  ]);
+
   const triggerAction = useCallback(
     (item: LauncherItem) => {
+      switch (item.id) {
+        case 'launcher_version':
+        case 'check_launcher_updates':
+          handleCheckLauncherUpdates();
+          return;
+        case 'download_or_install_launcher':
+          handleDownloadOrInstallLauncher();
+          return;
+        case 'open_launcher_releases':
+          handleOpenExternal(updaterState.repoUrl);
+          return;
+      }
+
       const bridge = window.larpLauncher?.larp;
       if (!bridge) return;
 
@@ -210,11 +294,24 @@ export function App() {
           break;
       }
     },
-    [handleCheckUpdates, handleInstallOrUpdate, handleLaunch],
+    [
+      handleCheckLauncherUpdates,
+      handleCheckUpdates,
+      handleDownloadOrInstallLauncher,
+      handleInstallOrUpdate,
+      handleLaunch,
+      handleOpenExternal,
+      updaterState.repoUrl,
+    ],
   );
 
   const activateSelectedItem = useCallback(() => {
-    if (!selectedItem || isBusy) return;
+    if (!selectedItem) return;
+    if (isLauncherUpdateItem(selectedItem.id)) {
+      if (!isLauncherUpdaterBusy) triggerAction(selectedItem);
+      return;
+    }
+    if (isBusy) return;
     if (selectedItem.kind === 'choice') {
       stepChoice(selectedItem, 1);
     } else if (selectedItem.kind === 'switch') {
@@ -222,7 +319,14 @@ export function App() {
     } else {
       triggerAction(selectedItem);
     }
-  }, [isBusy, selectedItem, stepChoice, toggleSwitch, triggerAction]);
+  }, [
+    isBusy,
+    isLauncherUpdaterBusy,
+    selectedItem,
+    stepChoice,
+    toggleSwitch,
+    triggerAction,
+  ]);
 
   const handleQuit = useCallback(() => {
     void window.larpLauncher?.window.close();
@@ -261,6 +365,14 @@ export function App() {
       } else if (key === 'e' || key === 'E') {
         event.preventDefault();
         stepTab(1);
+      } else if (key === 'Enter') {
+        if (
+          !(document.activeElement instanceof HTMLButtonElement) &&
+          !(document.activeElement instanceof HTMLAnchorElement)
+        ) {
+          event.preventDefault();
+          activateSelectedItem();
+        }
       } else if (key === 'Escape') {
         event.preventDefault();
         handleQuit();
@@ -270,6 +382,7 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    activateSelectedItem,
     activeItems.length,
     handleQuit,
     selectedItem,
@@ -315,15 +428,80 @@ export function App() {
           badgeVariant: 'default',
           disabled: isBusy,
         };
+      case 'launcher_version': {
+        const badgeText =
+          updaterState.status === 'downloaded'
+            ? 'Restart'
+            : updaterState.status === 'downloading'
+              ? `${updaterState.progress}%`
+              : updaterState.status === 'available'
+                ? 'Update Ready'
+                : updaterState.status === 'checking'
+                  ? 'Checking'
+                  : updaterState.status === 'error'
+                    ? 'Error'
+                    : 'Up to Date';
+        return {
+          valueText: `v${updaterState.currentVersion}${
+            updaterState.availableVersion ? ` → v${updaterState.availableVersion}` : ''
+          }`,
+          badgeText,
+          badgeVariant:
+            updaterState.status === 'available' || updaterState.status === 'downloaded'
+              ? 'accent'
+              : updaterState.status === 'error'
+                ? 'warn'
+                : 'default',
+        };
+      }
+      case 'check_launcher_updates':
+        return {
+          valueText: updaterState.availableVersion
+            ? `v${updaterState.availableVersion} available`
+            : updaterState.lastCheckedAt
+              ? `Checked ${updaterState.lastCheckedAt.slice(11, 16)}`
+              : 'Ready to check',
+          badgeText: updaterState.status === 'checking' ? 'Checking' : 'Check',
+          disabled: isLauncherUpdaterBusy,
+        };
+      case 'download_or_install_launcher':
+        return {
+          valueText:
+            updaterState.status === 'downloaded'
+              ? `v${updaterState.availableVersion} ready`
+              : updaterState.status === 'downloading'
+                ? `Downloading (${updaterState.progress}%)`
+                : updaterState.status === 'available'
+                  ? `v${updaterState.availableVersion} available`
+                  : 'Up to date',
+          badgeText:
+            updaterState.status === 'downloaded'
+              ? 'Restart'
+              : updaterState.status === 'available'
+                ? 'Download'
+                : updaterState.status === 'downloading'
+                  ? 'Working'
+                  : 'Check',
+          badgeVariant:
+            updaterState.status === 'available' || updaterState.status === 'downloaded'
+              ? 'accent'
+              : 'default',
+          disabled: isLauncherUpdaterBusy,
+        };
+      case 'open_launcher_releases':
+        return {
+          valueText: 'View in browser',
+          badgeText: 'Open ↗',
+        };
       case 'installed_runtime':
         return {
           valueText: install.hasFullInstall
             ? `${install.installedVersion ?? 'Installed'}${
                 updateAvailable && latestRelease ? ` → ${latestRelease.tagName}` : ''
               }`
-            : 'Not installed yet',
+            : 'Not installed',
           badgeText: !install.hasFullInstall
-            ? 'First Install'
+            ? 'Install'
             : updateAvailable
               ? 'Update Ready'
               : 'Up to Date',
@@ -342,10 +520,12 @@ export function App() {
             : (latestRelease?.updateAsset ?? latestRelease?.fullAsset);
         return {
           valueText: asset
-            ? `${nextPackageMode === 'full' ? 'FULL' : 'UPDATE'} · ${formatBytes(asset.size)}`
-            : nextPackageMode === 'full'
-              ? 'Downloads FULL.zip'
-              : 'Downloads UPDATE.zip',
+            ? formatBytes(asset.size)
+            : !install.hasFullInstall
+              ? 'Ready to install'
+              : updateAvailable
+                ? 'Update available'
+                : 'Up to date',
           badgeText: !install.hasFullInstall ? 'Install' : 'Update',
           badgeVariant: !install.hasFullInstall || updateAvailable ? 'accent' : 'default',
           disabled: isBusy || status.stage === 'running',
@@ -354,8 +534,8 @@ export function App() {
       case 'reinstall_full': {
         const fullAsset = latestRelease?.fullAsset;
         return {
-          valueText: fullAsset ? `FULL · ${formatBytes(fullAsset.size)}` : 'Full package',
-          badgeText: 'Reinstall',
+          valueText: fullAsset ? formatBytes(fullAsset.size) : 'Fresh copy',
+          badgeText: 'Repair',
           disabled: isBusy || status.stage === 'running',
         };
       }
@@ -371,18 +551,29 @@ export function App() {
 
   let flatRowCursor = 0;
 
+  const isSelectedLauncherItem = Boolean(selectedItem && isLauncherUpdateItem(selectedItem.id));
+  const footerStatusMessage =
+    isSelectedLauncherItem ||
+    updaterState.status === 'downloading' ||
+    updaterState.status === 'downloaded'
+      ? updaterState.message
+      : snapshot.status.message;
+  const footerIsError = isSelectedLauncherItem
+    ? updaterState.status === 'error'
+    : snapshot.status.stage === 'error';
+
   return (
     <div className="launcher-shell">
       <PalmBackdrop />
-      <TitleBar snapshot={snapshot} />
+      <TitleBar snapshot={snapshot} updaterState={updaterState} />
 
       <header className="launcher-header">
         <div className="header-top-row">
           <h1 className="launcher-title">LARP Launcher</h1>
           <div className="header-repo-badge">
-            <span>gamingwithhomie/larp</span>
+            <span>Launcher</span>
             <span>·</span>
-            <strong>{snapshot.latestRelease?.tagName ?? snapshot.install.installedVersion ?? 'GitHub'}</strong>
+            <strong>v{updaterState.currentVersion}</strong>
           </div>
         </div>
 
@@ -447,19 +638,24 @@ export function App() {
             item={selectedItem}
             currentValue={getItemValue(selectedItem)}
             snapshot={snapshot}
+            updaterState={updaterState}
             isBusy={isBusy}
             onPickChoice={pickChoice}
             onLaunch={handleLaunch}
             onInstallOrUpdate={() => handleInstallOrUpdate(false)}
             onCheckUpdates={handleCheckUpdates}
-            onOpenReleasePage={(url) => void window.larpLauncher?.larp.openExternal(url)}
+            onOpenLarpDir={() => void window.larpLauncher?.larp.openLarpDir()}
+            onCheckLauncherUpdates={handleCheckLauncherUpdates}
+            onDownloadLauncherUpdate={handleDownloadLauncherUpdate}
+            onInstallLauncherUpdate={handleInstallLauncherUpdate}
+            onOpenReleasePage={handleOpenExternal}
           />
         )}
       </main>
 
       <FooterBar
-        statusMessage={snapshot.status.message}
-        isError={snapshot.status.stage === 'error'}
+        statusMessage={footerStatusMessage}
+        isError={footerIsError}
         onNextTab={() => stepTab(1)}
         onSelectAction={activateSelectedItem}
         onQuit={handleQuit}

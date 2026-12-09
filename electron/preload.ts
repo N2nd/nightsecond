@@ -44,6 +44,7 @@ const api = {
   updater: {
     getState: (): Promise<UpdaterState> => ipcRenderer.invoke('updater:get-state'),
     check: (): Promise<UpdaterState> => ipcRenderer.invoke('updater:check'),
+    download: (): Promise<UpdaterState> => ipcRenderer.invoke('updater:download'),
     install: (): Promise<void> => ipcRenderer.invoke('updater:install'),
     onStatusChanged: (callback: (state: UpdaterState) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, state: UpdaterState) => {
