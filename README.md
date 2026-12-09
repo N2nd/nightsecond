@@ -72,8 +72,9 @@ pnpm run dev
 
 ## CI and Automated Releases
 
-- Continuous integration (`.github/workflows/ci.yml`) runs `pnpm run typecheck` and `pnpm run build` on every push to `main` and every pull request.
+- Continuous integration (`.github/workflows/ci.yml`) validates Conventional Commits PR titles and runs `pnpm run typecheck` and `pnpm run build` on every push to `main` and every pull request.
 - Release automation (`.github/workflows/release.yml`) runs on `windows-latest` whenever a `v*` tag is pushed (or via manual `workflow_dispatch`). It verifies the tag matches `package.json`, builds the Windows NSIS installer, `.blockmap`, and `latest.yml`, and publishes them to GitHub Releases on `N2nd/nightsecond` so installed launchers pick up updates automatically. Tags containing a hyphen (for example `v0.2.0-beta.1`) publish as prereleases.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching, PR naming (`feat(...)`, `fix(...)`, etc.), squash-merge, and release process.
 
 To cut a release:
 
