@@ -1,8 +1,8 @@
 {
-  "name": "larp-launcher",
+  "name": "nightsecond",
   "version": "0.1.0",
   "private": true,
-  "description": "Desktop launcher for LARP (larpcity/larp) with auto-update support and a Vice City / GTA VI themed interface.",
+  "description": "Nightsecond (N2nd) — Vice City themed desktop launcher for LARP with Xbox Series X|S profiles and automatic updates.",
   "main": "dist-electron/main.cjs",
   "scripts": {
     "dev": "concurrently -k \"pnpm:dev:renderer\" \"pnpm:dev:electron\"",
@@ -37,8 +37,8 @@
     "wait-on": "^8.0.3"
   },
   "build": {
-    "appId": "com.larpcity.launcher",
-    "productName": "LARP Launcher",
+    "appId": "dev.n2nd.nightsecond",
+    "productName": "Nightsecond",
     "directories": {
       "output": "release"
     },

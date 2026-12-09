@@ -121,41 +121,41 @@ export const LAUNCHER_TABS: LauncherTab[] = [
     sections: [
       {
         id: 'launcher_updates',
-        title: 'Launcher',
+        title: 'Nightsecond',
         items: [
           {
             id: 'launcher_version',
             kind: 'action',
-            label: 'Launcher Version',
+            label: 'Nightsecond Version',
             description:
-              'Shows your installed launcher version and whether a newer version is available.',
+              'Shows your installed Nightsecond (N2nd) version and whether a newer version is available.',
             highlightLabel: 'Safe Updates:',
             highlightText:
-              'Updating the launcher never touches your game files, saves, or settings.',
+              'Updating Nightsecond never touches your game files, saves, or settings.',
           },
           {
             id: 'check_launcher_updates',
             kind: 'action',
-            label: 'Check for Launcher Updates',
+            label: 'Check for Nightsecond Updates',
             description:
-              'Checks online to see if a newer version of the launcher is ready.',
+              'Checks online to see if a newer version of Nightsecond is ready.',
           },
           {
             id: 'download_or_install_launcher',
             kind: 'action',
-            label: 'Update Launcher',
+            label: 'Update Nightsecond',
             description:
-              'Downloads a launcher update when available and restarts the app to finish installing.',
+              'Downloads a Nightsecond update when available and restarts the app to finish installing.',
             highlightLabel: 'Quick Restart:',
             highlightText:
-              'The launcher closes and reopens automatically once the update is ready.',
+              'Nightsecond closes and reopens automatically once the update is ready.',
           },
           {
             id: 'open_launcher_releases',
             kind: 'action',
             label: 'Release Notes',
             description:
-              'Opens the launcher release notes in your browser to see what changed.',
+              'Opens the Nightsecond release notes in your browser to see what changed.',
           },
         ],
       },
@@ -267,7 +267,7 @@ export function createFallbackUpdaterState(): UpdaterState {
     transferredBytes: 0,
     totalBytes: 0,
     bytesPerSecond: 0,
-    message: 'Launcher is up to date.',
+    message: 'Nightsecond is up to date.',
     lastCheckedAt: null,
     isPackaged: false,
     repoUrl: 'https://github.com/N2nd/nightsecond/releases',
@@ -281,10 +281,10 @@ export function createFallbackSnapshot(): LarpSnapshot {
       releaseChannel: 'stable',
       autoUpdateOnLaunch: true,
       gameDir: '',
-      larpDir: '%APPDATA%\\larp-launcher\\Larp',
+      larpDir: '%APPDATA%\\nightsecond\\Larp',
     },
     install: {
-      larpDir: '%APPDATA%\\larp-launcher\\Larp',
+      larpDir: '%APPDATA%\\nightsecond\\Larp',
       hasFullInstall: false,
       hasLarpExe: false,
       hasLaunchScript: false,

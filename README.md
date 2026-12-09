@@ -1,8 +1,8 @@
 <div align="center">
 
-# LARP Launcher
+# Nightsecond (`N2nd`)
 
-A Vice City themed desktop launcher for LARP with Xbox Series X|S profiles, incremental GitHub updates, and SHA-256 verification.
+A Vice City themed desktop launcher for LARP with Xbox Series X|S profiles, automatic updates, and SHA-256 verification.
 
 ![Electron 35](https://img.shields.io/badge/Electron-35-452456?style=flat-square&logo=electron&logoColor=ff7ac6)
 ![React 19](https://img.shields.io/badge/React-19-452456?style=flat-square&logo=react&logoColor=ff7ac6)
@@ -12,7 +12,7 @@ A Vice City themed desktop launcher for LARP with Xbox Series X|S profiles, incr
 
 <br />
 
-![LARP Launcher Play View](docs/launcher-play.jpg)
+![Nightsecond Play View](docs/launcher-play.jpg)
 
 </div>
 
@@ -22,17 +22,17 @@ A Vice City themed desktop launcher for LARP with Xbox Series X|S profiles, incr
 
 | Capability | Behavior |
 | --- | --- |
-| Smart installs and updates | Downloads `FULL.zip` on first install and switches to the smaller `UPDATE.zip` when an existing `Larp\` runtime (`bin\larp.exe`, `bin\dlss`, `bin\fsr`, `bin\D3D12`, `bin\shader-replace`) is present. |
-| SHA-256 verification | Reads release checksums from `gamingwithhomie/larp` GitHub Releases and verifies every archive before extracting. |
-| Non-destructive updates | Replaces runtime binaries, shaders, and launch scripts while keeping `options.ini`, `controls.ini`, `game-dir.txt`, `cache\`, and `data\` untouched. |
-| Xbox Series X\|S profiles | Switches between Xbox Series X (16 GB+ VRAM) and Xbox Series S (8 to 12 GB VRAM), writes `game-dir.txt` as UTF-8 without BOM, and launches via `bin\launch.ps1`. |
-| Release channels | Supports Stable (Windows) for NVIDIA GPUs and AMD Test (Windows AMD) for AMD Radeon builds. |
-| Keyboard-first UI | Navigates tabs, choices, toggles, and actions from the keyboard or mouse inside a custom frameless Electron window. |
-| Launcher auto-updater | Checks `N2nd/nightsecond` Releases via `electron-updater`, downloads `.blockmap` deltas with live progress, and restarts cleanly to apply updates from the Updates tab. |
+| Smart installs and updates | Installs LARP automatically on first launch and applies smaller incremental updates afterward. |
+| SHA-256 verification | Verifies release checksums before installing every download. |
+| Non-destructive updates | Updates runtime binaries and scripts while keeping your saves, controls, settings, and cache untouched. |
+| Xbox Series X\|S modes | Switches between Xbox Series X (16 GB+ VRAM) and Xbox Series S (8 to 12 GB VRAM) directly from the Play tab. |
+| Graphics card tracks | Supports NVIDIA / Standard and AMD Radeon builds. |
+| Keyboard-first UI | Navigates tabs, choices, toggles, and actions from the keyboard or mouse inside a custom frameless window. |
+| Self-updating launcher | Checks `N2nd/nightsecond` Releases via `electron-updater`, downloads differential updates with live progress, and restarts cleanly from the Updates tab. |
 
 ## Updates View
 
-![LARP Launcher Updates View](docs/launcher-updates.jpg)
+![Nightsecond Updates View](docs/launcher-updates.jpg)
 
 ## Keyboard Controls
 

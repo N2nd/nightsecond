@@ -40,7 +40,7 @@ export function TitleBar({ snapshot, updaterState }: TitleBarProps) {
         : snapshot.status.stage === 'extracting'
           ? `INSTALLING ${snapshot.status.progress ?? 0}%`
           : updaterState.status === 'downloading'
-            ? `UPDATING LAUNCHER ${updaterState.progress}%`
+            ? `UPDATING N2ND ${updaterState.progress}%`
             : updaterState.status === 'downloaded'
               ? 'RESTART TO UPDATE'
               : updaterState.status === 'available' && updaterState.availableVersion
@@ -54,7 +54,7 @@ export function TitleBar({ snapshot, updaterState }: TitleBarProps) {
   return (
     <div className="titlebar">
       <div className="titlebar-meta">
-        <span>LARP // VICE LAUNCHER</span>
+        <span>N2ND // NIGHTSECOND</span>
         <span className="titlebar-pill">
           <span className="titlebar-dot" aria-hidden="true" />
           {pillLabel}

@@ -80,7 +80,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${activeTab.label} | LARP Launcher`;
+    document.title = `${activeTab.label} | Nightsecond`;
   }, [activeTab.label]);
 
   useEffect(() => {
@@ -221,7 +221,7 @@ export function App() {
         ...prev,
         status: 'not-available',
         lastCheckedAt: new Date().toISOString(),
-        message: 'Launcher is up to date.',
+        message: 'Nightsecond is up to date.',
       }));
     }
   }, [isLauncherUpdaterBusy]);
@@ -569,9 +569,9 @@ export function App() {
 
       <header className="launcher-header">
         <div className="header-top-row">
-          <h1 className="launcher-title">LARP Launcher</h1>
+          <h1 className="launcher-title">Nightsecond</h1>
           <div className="header-repo-badge">
-            <span>Launcher</span>
+            <span>N2nd</span>
             <span>·</span>
             <strong>v{updaterState.currentVersion}</strong>
           </div>

@@ -81,7 +81,7 @@ let currentState: UpdaterState = {
   transferredBytes: 0,
   totalBytes: 0,
   bytesPerSecond: 0,
-  message: 'Launcher is up to date.',
+  message: 'Nightsecond is up to date.',
   lastCheckedAt: null,
   isPackaged: app.isPackaged,
   repoUrl: LAUNCHER_RELEASES_URL,
@@ -101,7 +101,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       ...currentState,
       status: 'checking',
       progress: 0,
-      message: 'Checking for launcher updates…',
+      message: 'Checking for Nightsecond updates…',
     };
     broadcastState(getWindow());
   });
@@ -119,7 +119,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       totalBytes: 0,
       bytesPerSecond: 0,
       lastCheckedAt: new Date().toISOString(),
-      message: `Launcher v${info.version} is available.`,
+      message: `Nightsecond v${info.version} is available.`,
     };
     broadcastState(getWindow());
   });
@@ -134,7 +134,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       releaseNotes: [],
       progress: 0,
       lastCheckedAt: new Date().toISOString(),
-      message: `Launcher v${currentState.currentVersion} is up to date.`,
+      message: `Nightsecond v${currentState.currentVersion} is up to date.`,
     };
     broadcastState(getWindow());
   });
@@ -148,7 +148,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       transferredBytes: progress.transferred,
       totalBytes: progress.total,
       bytesPerSecond: progress.bytesPerSecond,
-      message: `Downloading launcher update (${pct}%)…`,
+      message: `Downloading Nightsecond update (${pct}%)…`,
     };
     broadcastState(getWindow());
   });
@@ -166,7 +166,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
           : parseReleaseNotes(info.releaseNotes),
       progress: 100,
       bytesPerSecond: 0,
-      message: `Launcher v${info.version} downloaded. Restart to install.`,
+      message: `Nightsecond v${info.version} downloaded. Restart to install.`,
     };
     broadcastState(getWindow());
   });
@@ -176,7 +176,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       ...currentState,
       status: 'error',
       bytesPerSecond: 0,
-      message: error?.message ?? 'Launcher update check failed.',
+      message: error?.message ?? 'Nightsecond update check failed.',
     };
     broadcastState(getWindow());
   });
@@ -189,7 +189,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
         ...currentState,
         status: 'not-available',
         lastCheckedAt: new Date().toISOString(),
-        message: 'Launcher is up to date.',
+        message: 'Nightsecond is up to date.',
       };
       broadcastState(getWindow());
       return currentState;
@@ -205,7 +205,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       currentState = {
         ...currentState,
         status: 'error',
-        message: err instanceof Error ? err.message : 'Unable to check for launcher updates.',
+        message: err instanceof Error ? err.message : 'Unable to check for Nightsecond updates.',
       };
       broadcastState(getWindow());
     }
@@ -217,7 +217,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
       currentState = {
         ...currentState,
         status: 'not-available',
-        message: 'Launcher is up to date.',
+        message: 'Nightsecond is up to date.',
       };
       broadcastState(getWindow());
       return currentState;

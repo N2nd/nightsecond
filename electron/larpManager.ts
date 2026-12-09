@@ -529,7 +529,7 @@ export class LarpManager {
         redirect: 'follow',
         headers: {
           Accept: 'application/vnd.github+json',
-          'User-Agent': `LARP-Launcher/${app.getVersion()}`,
+          'User-Agent': `Nightsecond/${app.getVersion()}`,
         },
       });
 
@@ -630,7 +630,7 @@ export class LarpManager {
       const response = await fetch(asset.downloadUrl, {
         redirect: 'follow',
         headers: {
-          'User-Agent': `LARP-Launcher/${app.getVersion()}`,
+          'User-Agent': `Nightsecond/${app.getVersion()}`,
         },
       });
 

@@ -261,10 +261,10 @@ export function DetailPanel({
       {item.plainNote && <p className="detail-note-plain">{item.plainNote}</p>}
 
       {isLauncherItem && updaterState.availableVersion && (
-        <section className="changelog-card" aria-label="Available launcher release">
+        <section className="changelog-card" aria-label="Available Nightsecond release">
           <div className="changelog-header">
             <span className="changelog-tag">
-              {updaterState.releaseName ?? `Launcher v${updaterState.availableVersion}`}
+              {updaterState.releaseName ?? `Nightsecond v${updaterState.availableVersion}`}
             </span>
             {updaterState.releaseDate && (
               <span className="changelog-date">{updaterState.releaseDate.slice(0, 10)}</span>
@@ -279,7 +279,7 @@ export function DetailPanel({
             </ul>
           ) : (
             <p className="detail-note-plain">
-              A new version of the launcher is ready to download.
+              A new version of Nightsecond is ready to download.
             </p>
           )}
 
@@ -340,7 +340,7 @@ export function DetailPanel({
 
             <div className="launch-meta-grid">
               <div className="launch-meta-item">
-                <span className="launch-meta-label">Launcher</span>
+                <span className="launch-meta-label">Nightsecond</span>
                 <span className="launch-meta-value">
                   v{updaterState.currentVersion}
                   {updaterState.availableVersion ? ` → v${updaterState.availableVersion}` : ''}
