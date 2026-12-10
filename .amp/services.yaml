@@ -1,0 +1,4 @@
+services:
+  website:
+    command: python3 -m http.server $PORT --directory site
+    port: 4173

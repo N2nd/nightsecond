@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nightsecond (N2nd) – Launcher für LARP</title>
+  <meta name="description" content="Nightsecond ist der Vice-City-Launcher für LARP mit Xbox-Series-X|S-Modi und automatischen Updates. Jetzt für Windows herunterladen." />
+  <meta name="theme-color" content="#121212" />
+  <link rel="icon" href="assets/favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Nightsecond">
+        <img src="assets/icon-256.png" alt="" width="32" height="32" />
+        <span>Nightsecond</span>
+      </a>
+      <nav aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#updates">Updates</a></li>
+          <li><a href="#start">Installation</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <a class="pill" data-download href="https://github.com/N2nd/nightsecond/releases/latest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
+        Download
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <h1>Der Launcher für <span class="accent">LARP</span></h1>
+        <p class="lead">Installiert das Spiel, hält es aktuell und startet es im Xbox-Series-X- oder -S-Modus. Alles in einem Fenster, bedienbar per Tastatur.</p>
+        <div class="cta">
+          <a class="btn btn-light" data-download href="https://github.com/N2nd/nightsecond/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+            Für Windows herunterladen
+          </a>
+          <a class="btn btn-dark" href="https://github.com/N2nd/nightsecond">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.35 1.08 2.92.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            Auf GitHub ansehen
+          </a>
+        </div>
+        <p class="meta" data-meta>Windows 10/11 · x64 · kostenlos</p>
+
+        <div class="stage">
+          <div class="glow" aria-hidden="true"></div>
+          <figure class="window">
+            <img src="assets/shots/launcher-play.jpg" alt="Play-Ansicht des Nightsecond-Launchers" width="1600" height="950" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <span class="chip">Das kann der Launcher</span>
+        <h2>Alles, was LARP zum Start braucht</h2>
+        <p class="sub">Der Komfort eines modernen Launchers, ohne dass du Dateien von Hand verschieben oder vergleichen musst.</p>
+        <ul class="grid">
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg></span>
+            <h3>Installation und Updates</h3>
+            <p>Installiert LARP beim ersten Start automatisch und lädt danach nur kleine, inkrementelle Updates.</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3>Geprüfte Downloads</h3>
+            <p>Jeder Download wird vor der Installation gegen die Release-Prüfsumme verifiziert.</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <h3>Daten bleiben erhalten</h3>
+            <p>Updates tauschen nur Programmdateien aus. Saves, Controls, Settings und Cache bleiben unberührt.</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2l-1.3-1.5h-7L7.2 16A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 13.5h.01"/></svg></span>
+            <h3>Xbox Series X|S</h3>
+            <p>Wechsle im Play-Tab zwischen Series X (ab 16 GB VRAM) und Series S (8 bis 12 GB VRAM).</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+            <h3>NVIDIA und AMD</h3>
+            <p>Es gibt Builds für NVIDIA / Standard und für AMD Radeon.</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3z"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14h8"/></svg></span>
+            <h3>Tastatur zuerst</h3>
+            <p>Tabs, Optionen und Schalter lassen sich per Tastatur oder Maus bedienen.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="updates" class="section alt">
+      <div class="wrap split">
+        <div>
+          <span class="chip">Immer aktuell</span>
+          <h2>Der Launcher aktualisiert sich selbst</h2>
+          <p>Im Updates-Tab siehst du, welche Version installiert ist und ob eine neuere bereitsteht. Neue Versionen des Launchers lädt er mit Fortschrittsanzeige und installiert sie im Hintergrund.</p>
+          <a class="btn btn-light" data-notes href="https://github.com/N2nd/nightsecond/releases/latest">Release Notes lesen</a>
+        </div>
+        <figure class="window">
+          <img src="assets/shots/launcher-updates.jpg" alt="Updates-Ansicht des Nightsecond-Launchers" width="1600" height="950" loading="lazy" />
+        </figure>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <div class="wrap">
+        <span class="chip">Installation</span>
+        <h2>In drei Schritten spielbereit</h2>
+        <ol class="grid steps">
+          <li><h3>Installer laden</h3><p>Der Download-Button holt die aktuelle Version. Starte danach den Installer.</p></li>
+          <li><h3>Game Folder wählen</h3><p>Wähle beim ersten Start deinen Spielordner und den Installationsordner.</p></li>
+          <li><h3>Spielen</h3><p>„Install &amp; Play“ installiert LARP und startet es. Updates kommen danach von allein.</p></li>
+        </ol>
+        <p class="sub">Der Launcher enthält keine Spieldateien. Du wählst deinen eigenen Game Folder im Launcher.</p>
+      </div>
+    </section>
+
+    <section id="download" class="section alt">
+      <div class="wrap">
+        <span class="chip">Download</span>
+        <h2>Nightsecond herunterladen</h2>
+        <p class="sub">Starte den Installer, sobald der Download fertig ist, und folge den Schritten auf dem Bildschirm.</p>
+        <div class="dl">
+          <a class="btn btn-light" data-download href="https://github.com/N2nd/nightsecond/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+            Für Windows herunterladen
+          </a>
+          <p data-meta>Windows 10/11 · x64 · kostenlos</p>
+          <p class="hash" id="hash-line" hidden>SHA-256: <code id="hash"></code></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section faq">
+      <div class="wrap">
+        <h2>Häufige Fragen</h2>
+        <details>
+          <summary>Welche Systemvoraussetzungen gibt es?</summary>
+          <p>Windows 10 oder 11 (x64). Für den Xbox-Series-X-Modus brauchst du mindestens 16 GB VRAM, für Series S reichen 8 bis 12 GB.</p>
+        </details>
+        <details>
+          <summary>Windows warnt mich beim Start („Der Computer wurde durch Windows geschützt“). Ist das normal?</summary>
+          <p>Ja. Der Installer ist noch nicht code-signiert, deshalb zeigt SmartScreen diese Warnung. Klicke auf <em>Weitere Informationen</em> und dann auf <em>Trotzdem ausführen</em>.</p>
+        </details>
+        <details>
+          <summary>Wie prüfe ich, dass die Datei unverändert ist?</summary>
+          <p>Die SHA-256-Prüfsumme der aktuellen Version steht im Download-Bereich. Unter Windows berechnest du sie mit <code>certutil -hashfile Nightsecond-Setup-x.y.z.exe SHA256</code>.</p>
+        </details>
+        <details>
+          <summary>Gehen meine Saves beim Update verloren?</summary>
+          <p>Nein. Updates ersetzen nur Programmdateien. Saves, Controls, Settings und Cache bleiben erhalten.</p>
+        </details>
+        <details>
+          <summary>Wo finde ich ältere Versionen?</summary>
+          <p>Alle Versionen stehen auf <a href="https://github.com/N2nd/nightsecond/releases">GitHub Releases</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="banner">
+      <strong>Nightsecond: der Vice-City-Launcher für LARP.</strong>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <a class="brand" href="#top"><img src="assets/icon-256.png" alt="" width="28" height="28" /><span>Nightsecond</span></a>
+          <p>Vice-City-Launcher für LARP mit automatischen Updates.</p>
+        </div>
+        <div>
+          <h4>Produkt</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#start">Installation</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Projekt</h4>
+          <ul>
+            <li><a href="https://github.com/N2nd/nightsecond">GitHub</a></li>
+            <li><a href="https://github.com/N2nd/nightsecond/releases">Alle Releases</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Rechtliches</h4>
+          <ul>
+            <li><a href="impressum.html">Impressum</a></li>
+            <li><a href="datenschutz.html">Datenschutz</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="copy">© N2nd · <span id="version-foot">Nightsecond</span></p>
+    </div>
+  </footer>
+</body>
+</html>

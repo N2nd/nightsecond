@@ -1,0 +1,22 @@
+# Portainer stack for the Nightsecond download website.
+# Portainer: Stacks > Add stack > Repository
+#   Repository URL:         https://github.com/N2nd/nightsecond
+#   Repository reference:   refs/heads/main
+#   Compose path:           docker-compose.yml
+# Optional environment variable: N2ND_PORT (host port, default 8080).
+services:
+  website:
+    build:
+      context: ./site
+    image: nightsecond-website:latest
+    container_name: nightsecond-website
+    restart: unless-stopped
+    ports:
+      - "${N2ND_PORT:-8080}:80"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
