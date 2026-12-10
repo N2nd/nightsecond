@@ -1,9 +1,14 @@
-# Portainer stack for the Nightsecond download website.
+# Portainer stack for the Nightsecond download website (launcher.n2nd.de), served through Traefik.
 # Portainer: Stacks > Add stack > Repository
 #   Repository URL:         https://github.com/N2nd/nightsecond
 #   Repository reference:   refs/heads/main
 #   Compose path:           docker-compose.yml
-# Optional environment variable: N2ND_PORT (host port, default 8080).
+# Optional environment variables, matching your Traefik setup:
+#   N2ND_HOST             domain (default launcher.n2nd.de)
+#   TRAEFIK_NETWORK       external Docker network Traefik uses (default traefik)
+#   TRAEFIK_ENTRYPOINT    HTTPS entrypoint (default websecure)
+#   TRAEFIK_HTTP_ENTRYPOINT  HTTP entrypoint, redirected to HTTPS (default web)
+#   TRAEFIK_CERTRESOLVER  certificate resolver (default le)
 services:
   website:
     build:
@@ -11,8 +16,6 @@ services:
     image: nightsecond-website:latest
     container_name: nightsecond-website
     restart: unless-stopped
-    ports:
-      - "${N2ND_PORT:-8080}:80"
     read_only: true
     tmpfs:
       - /var/cache/nginx
@@ -20,3 +23,24 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.services.n2nd-website.loadbalancer.server.port=80
+      # HTTPS
+      - traefik.http.routers.n2nd-website.rule=Host(`${N2ND_HOST:-launcher.n2nd.de}`)
+      - traefik.http.routers.n2nd-website.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.n2nd-website.tls=true
+      - traefik.http.routers.n2nd-website.tls.certresolver=${TRAEFIK_CERTRESOLVER:-le}
+      # HTTP -> HTTPS redirect
+      - traefik.http.routers.n2nd-website-http.rule=Host(`${N2ND_HOST:-launcher.n2nd.de}`)
+      - traefik.http.routers.n2nd-website-http.entrypoints=${TRAEFIK_HTTP_ENTRYPOINT:-web}
+      - traefik.http.routers.n2nd-website-http.middlewares=n2nd-website-https
+      - traefik.http.middlewares.n2nd-website-https.redirectscheme.scheme=https
+
+networks:
+  traefik:
+    name: ${TRAEFIK_NETWORK:-traefik}
+    external: true
