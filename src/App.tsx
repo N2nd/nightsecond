@@ -660,12 +660,6 @@ export function App() {
       ) : (
         <>
           <header className="launcher-header">
-            <div className="header-top-row">
-              <div className="header-repo-badge">
-                <strong>v{updaterState.currentVersion}</strong>
-              </div>
-            </div>
-
             <TabBar
               tabs={LAUNCHER_TABS}
               activeTabIndex={activeTabIndex}

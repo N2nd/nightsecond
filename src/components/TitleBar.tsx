@@ -55,6 +55,7 @@ export function TitleBar({ snapshot, updaterState }: TitleBarProps) {
     <div className="titlebar">
       <div className="titlebar-meta">
         <h1 className="titlebar-name">N2nd</h1>
+        <span className="titlebar-version">v{updaterState.currentVersion}</span>
         <span className="titlebar-pill">
           <span className="titlebar-dot" aria-hidden="true" />
           {pillLabel}
