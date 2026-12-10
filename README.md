@@ -4,7 +4,7 @@
 
 # Nightsecond (`N2nd`)
 
-A Vice City themed desktop launcher for LARP with Xbox Series X|S modes and automatic updates.
+A Vice City themed desktop launcher for LARP with Xbox Series X|S modes and automatic LARP runtime updates.
 
 ![Electron 35](https://img.shields.io/badge/Electron-35-452456?style=flat-square&logo=electron&logoColor=ff7ac6)
 ![React 19](https://img.shields.io/badge/React-19-452456?style=flat-square&logo=react&logoColor=ff7ac6)
@@ -24,7 +24,7 @@ A Vice City themed desktop launcher for LARP with Xbox Series X|S modes and auto
 
 | Capability | Behavior |
 | --- | --- |
-| Smart installs and updates | Installs LARP automatically on first launch and applies smaller incremental updates afterward. |
+| Smart installs and updates | Installs the LARP runtime automatically on first launch and applies smaller incremental updates afterward. The game itself is not installed or updated. |
 | Download verification | Verifies release checksums before installing every download. |
 | Non-destructive updates | Updates runtime files while keeping your saves, controls, settings, and cache untouched. |
 | Xbox Series X\|S modes | Switches between Xbox Series X (16 GB+ VRAM) and Xbox Series S (8 to 12 GB VRAM) directly from the Play tab. |
@@ -96,4 +96,4 @@ pnpm run dev
 
 ## Notes
 
-This launcher contains no game files or assets. Select your own **Game Folder** inside the launcher.
+This launcher contains no game files or assets and does not update the game itself. It only installs and updates the LARP runtime. Select your own **Game Folder** inside the launcher.
