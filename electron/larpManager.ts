@@ -418,6 +418,7 @@ export class LarpManager {
       autoUpdateOnLaunch: true,
       gameDir: '',
       larpDir: defaultLarpDir,
+      setupCompleted: false,
     };
 
     try {
@@ -433,9 +434,15 @@ export class LarpManager {
             typeof parsed.larpDir === 'string' && parsed.larpDir.trim().length > 0
               ? parsed.larpDir
               : defaultLarpDir,
+          setupCompleted:
+            typeof parsed.setupCompleted === 'boolean' ? parsed.setupCompleted : false,
         };
         if (!merged.gameDir) {
           merged.gameDir = readGameDirTxt(merged.larpDir);
+        }
+        if (typeof parsed.setupCompleted !== 'boolean') {
+          const existing = inspectLocalInstall(merged.larpDir, merged.gameDir);
+          merged.setupCompleted = merged.gameDir.length > 0 || existing.hasFullInstall;
         }
         return merged;
       }
@@ -444,6 +451,8 @@ export class LarpManager {
     }
 
     defaults.gameDir = readGameDirTxt(defaults.larpDir);
+    const existing = inspectLocalInstall(defaults.larpDir, defaults.gameDir);
+    defaults.setupCompleted = defaults.gameDir.length > 0 || existing.hasFullInstall;
     return defaults;
   }
 

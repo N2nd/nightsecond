@@ -18,6 +18,7 @@ export interface LauncherConfig {
   autoUpdateOnLaunch: boolean;
   gameDir: string;
   larpDir: string;
+  setupCompleted: boolean;
 }
 
 export interface ReleaseAssetInfo {

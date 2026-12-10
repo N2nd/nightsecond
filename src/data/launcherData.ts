@@ -282,6 +282,7 @@ export function createFallbackSnapshot(): LarpSnapshot {
       autoUpdateOnLaunch: true,
       gameDir: '',
       larpDir: '%APPDATA%\\nightsecond\\Larp',
+      setupCompleted: true,
     },
     install: {
       larpDir: '%APPDATA%\\nightsecond\\Larp',
