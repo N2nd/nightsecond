@@ -239,7 +239,7 @@ export function isLauncherUpdateItem(itemId: string): boolean {
 export function createFallbackUpdaterState(): UpdaterState {
   return {
     status: 'idle',
-    currentVersion: '0.3.0',
+    currentVersion: '0.3.1',
     availableVersion: null,
     releaseName: null,
     releaseDate: null,
