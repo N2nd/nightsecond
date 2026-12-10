@@ -340,7 +340,7 @@ export function DetailPanel({
 
             <div className="launch-meta-grid">
               <div className="launch-meta-item">
-                <span className="launch-meta-label">Nightsecond</span>
+                <span className="launch-meta-label">Launcher</span>
                 <span className="launch-meta-value">
                   v{updaterState.currentVersion}
                   {updaterState.availableVersion ? ` → v${updaterState.availableVersion}` : ''}

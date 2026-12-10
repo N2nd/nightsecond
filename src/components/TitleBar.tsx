@@ -54,15 +54,7 @@ export function TitleBar({ snapshot, updaterState }: TitleBarProps) {
   return (
     <div className="titlebar">
       <div className="titlebar-meta">
-        <img
-          src="/logo.webp"
-          alt=""
-          className="titlebar-logo"
-          width="16"
-          height="16"
-          aria-hidden="true"
-        />
-        <span>N2ND // NIGHTSECOND</span>
+        <h1 className="titlebar-name">N2nd</h1>
         <span className="titlebar-pill">
           <span className="titlebar-dot" aria-hidden="true" />
           {pillLabel}

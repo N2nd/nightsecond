@@ -179,12 +179,15 @@ body,
   color: rgba(255, 255, 255, 0.56);
 }
 
-.titlebar-logo {
-  display: block;
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 6px rgba(253, 116, 175, 0.45));
+.titlebar-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--vice-white);
 }
 
 .titlebar-pill {
@@ -249,21 +252,9 @@ body,
 .header-top-row {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   margin-bottom: 10px;
-}
-
-.launcher-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-stretch: condensed;
-  font-size: calc(1.95rem * var(--ui-scale));
-  line-height: 1.05;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--vice-white);
 }
 
 .header-repo-badge {

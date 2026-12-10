@@ -661,10 +661,7 @@ export function App() {
         <>
           <header className="launcher-header">
             <div className="header-top-row">
-              <h1 className="launcher-title">Nightsecond</h1>
               <div className="header-repo-badge">
-                <span>N2nd</span>
-                <span>·</span>
                 <strong>v{updaterState.currentVersion}</strong>
               </div>
             </div>

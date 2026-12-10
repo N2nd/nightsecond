@@ -121,12 +121,12 @@ export const LAUNCHER_TABS: LauncherTab[] = [
     sections: [
       {
         id: 'launcher_updates',
-        title: 'Nightsecond',
+        title: 'Launcher',
         items: [
           {
             id: 'download_or_install_launcher',
             kind: 'action',
-            label: 'Check & Update Nightsecond',
+            label: 'Check & Update Launcher',
             description:
               'Checks for Nightsecond updates, downloads the latest version, and restarts to install automatically.',
             highlightLabel: 'Safe Updates:',
