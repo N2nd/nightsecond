@@ -253,7 +253,7 @@ export function setupAutoUpdater(getWindow: () => BrowserWindow | null) {
 
   ipcMain.handle('updater:install', () => {
     if (app.isPackaged && currentState.status === 'downloaded') {
-      autoUpdater.quitAndInstall(false, true);
+      autoUpdater.quitAndInstall(true, true);
     }
   });
 
