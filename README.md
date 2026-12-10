@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/logo.png" alt="Nightsecond N² Logo" width="96" height="96" />
+
 # Nightsecond (`N2nd`)
 
 A Vice City themed desktop launcher for LARP with Xbox Series X|S modes and automatic updates.

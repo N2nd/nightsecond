@@ -179,6 +179,14 @@ body,
   color: rgba(255, 255, 255, 0.56);
 }
 
+.titlebar-logo {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(253, 116, 175, 0.45));
+}
+
 .titlebar-pill {
   display: inline-flex;
   align-items: center;
