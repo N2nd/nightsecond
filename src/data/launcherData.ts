@@ -124,31 +124,14 @@ export const LAUNCHER_TABS: LauncherTab[] = [
         title: 'Nightsecond',
         items: [
           {
-            id: 'launcher_version',
+            id: 'download_or_install_launcher',
             kind: 'action',
-            label: 'Nightsecond Version',
+            label: 'Check & Update Nightsecond',
             description:
-              'Shows your installed Nightsecond (N2nd) version and whether a newer version is available.',
+              'Checks for Nightsecond updates, downloads the latest version, and restarts to install automatically.',
             highlightLabel: 'Safe Updates:',
             highlightText:
               'Updating Nightsecond never touches your game files, saves, or settings.',
-          },
-          {
-            id: 'check_launcher_updates',
-            kind: 'action',
-            label: 'Check for Nightsecond Updates',
-            description:
-              'Checks online to see if a newer version of Nightsecond is ready.',
-          },
-          {
-            id: 'download_or_install_launcher',
-            kind: 'action',
-            label: 'Update Nightsecond',
-            description:
-              'Downloads a Nightsecond update when available and restarts the app to finish installing.',
-            highlightLabel: 'Quick Restart:',
-            highlightText:
-              'Nightsecond closes and reopens automatically once the update is ready.',
           },
           {
             id: 'open_launcher_releases',
@@ -245,8 +228,6 @@ export function shortenPath(fullPath: string, maxLen = 32): string {
 }
 
 export const LAUNCHER_UPDATE_ITEM_IDS = new Set([
-  'launcher_version',
-  'check_launcher_updates',
   'download_or_install_launcher',
   'open_launcher_releases',
 ]);

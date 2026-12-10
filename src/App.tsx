@@ -336,10 +336,6 @@ export function App() {
   const triggerAction = useCallback(
     (item: LauncherItem) => {
       switch (item.id) {
-        case 'launcher_version':
-        case 'check_launcher_updates':
-          handleCheckLauncherUpdates();
-          return;
         case 'download_or_install_launcher':
           handleDownloadOrInstallLauncher();
           return;
@@ -519,66 +515,51 @@ export function App() {
           badgeVariant: 'default',
           disabled: isBusy,
         };
-      case 'launcher_version': {
-        const badgeText =
-          updaterState.status === 'downloaded'
-            ? 'Restart'
-            : updaterState.status === 'downloading'
+      case 'download_or_install_launcher': {
+        const isUpdateAvailable = updaterState.status === 'available';
+        const isDownloaded = updaterState.status === 'downloaded';
+        const isDownloading = updaterState.status === 'downloading';
+        const isChecking = updaterState.status === 'checking';
+        const isError = updaterState.status === 'error';
+
+        const valueText = isDownloaded
+          ? `v${updaterState.availableVersion ?? updaterState.currentVersion} ready to install`
+          : isDownloading
+            ? `Downloading v${updaterState.availableVersion} (${updaterState.progress}%)`
+            : isUpdateAvailable
+              ? `v${updaterState.currentVersion} → v${updaterState.availableVersion}`
+              : isChecking
+                ? `Checking for updates…`
+                : isError
+                  ? `v${updaterState.currentVersion} (Check failed)`
+                  : `v${updaterState.currentVersion} (Latest)`;
+
+        const badgeText = isDownloaded
+          ? 'Restart'
+          : isUpdateAvailable
+            ? 'Update'
+            : isDownloading
               ? `${updaterState.progress}%`
-              : updaterState.status === 'available'
-                ? 'Update Ready'
-                : updaterState.status === 'checking'
-                  ? 'Checking'
-                  : updaterState.status === 'error'
-                    ? 'Error'
-                    : 'Up to Date';
+              : isChecking
+                ? 'Checking'
+                : isError
+                  ? 'Retry'
+                  : 'Check';
+
+        const badgeVariant =
+          isDownloaded || isUpdateAvailable
+            ? ('accent' as const)
+            : isError
+              ? ('warn' as const)
+              : ('default' as const);
+
         return {
-          valueText: `v${updaterState.currentVersion}${
-            updaterState.availableVersion ? ` → v${updaterState.availableVersion}` : ''
-          }`,
+          valueText,
           badgeText,
-          badgeVariant:
-            updaterState.status === 'available' || updaterState.status === 'downloaded'
-              ? 'accent'
-              : updaterState.status === 'error'
-                ? 'warn'
-                : 'default',
+          badgeVariant,
+          disabled: isLauncherUpdaterBusy,
         };
       }
-      case 'check_launcher_updates':
-        return {
-          valueText: updaterState.availableVersion
-            ? `v${updaterState.availableVersion} available`
-            : updaterState.lastCheckedAt
-              ? `Checked ${updaterState.lastCheckedAt.slice(11, 16)}`
-              : 'Ready to check',
-          badgeText: updaterState.status === 'checking' ? 'Checking' : 'Check',
-          disabled: isLauncherUpdaterBusy,
-        };
-      case 'download_or_install_launcher':
-        return {
-          valueText:
-            updaterState.status === 'downloaded'
-              ? `v${updaterState.availableVersion} ready`
-              : updaterState.status === 'downloading'
-                ? `Downloading (${updaterState.progress}%)`
-                : updaterState.status === 'available'
-                  ? `v${updaterState.availableVersion} available`
-                  : 'Up to date',
-          badgeText:
-            updaterState.status === 'downloaded'
-              ? 'Restart'
-              : updaterState.status === 'available'
-                ? 'Download'
-                : updaterState.status === 'downloading'
-                  ? 'Working'
-                  : 'Check',
-          badgeVariant:
-            updaterState.status === 'available' || updaterState.status === 'downloaded'
-              ? 'accent'
-              : 'default',
-          disabled: isLauncherUpdaterBusy,
-        };
       case 'open_launcher_releases':
         return {
           valueText: 'View in browser',
