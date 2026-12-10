@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { LarpSnapshot } from '../electron/larpTypes';
+import type { ConsoleProfile, LarpSnapshot, ReleaseChannel } from '../electron/larpTypes';
 import type { UpdaterState } from '../electron/updater';
 import {
   LAUNCHER_TABS,
@@ -17,6 +17,8 @@ import { TabBar } from './components/TabBar';
 import { OptionRow, type ActionRowPresentation } from './components/OptionRow';
 import { DetailPanel } from './components/DetailPanel';
 import { FooterBar } from './components/FooterBar';
+import { FirstRunSetup } from './components/FirstRunSetup';
+import { UpdateBanner } from './components/UpdateBanner';
 
 export function App() {
   const [activeTabIndex, setActiveTabIndex] = useState(0);
@@ -24,6 +26,10 @@ export function App() {
   const [snapshot, setSnapshot] = useState<LarpSnapshot>(() => createFallbackSnapshot());
   const [updaterState, setUpdaterState] = useState<UpdaterState>(() =>
     createFallbackUpdaterState(),
+  );
+  const [dismissedBannerVersion, setDismissedBannerVersion] = useState<string | null>(null);
+  const [isInitialSnapshotLoaded, setIsInitialSnapshotLoaded] = useState(
+    () => !window.larpLauncher?.larp,
   );
 
   const rowRefs = useRef<Array<HTMLLIElement | null>>([]);
@@ -37,15 +43,18 @@ export function App() {
   );
   const selectedItem = activeItems[selectedRowIndex] ?? activeItems[0];
 
-  const isBusy =
-    snapshot.status.stage === 'checking' ||
+  const isTransferring =
     snapshot.status.stage === 'downloading' ||
     snapshot.status.stage === 'verifying' ||
     snapshot.status.stage === 'extracting' ||
     snapshot.status.stage === 'launching';
 
+  const isBusy = snapshot.status.stage === 'checking' || isTransferring;
+
   const isLauncherUpdaterBusy =
     updaterState.status === 'checking' || updaterState.status === 'downloading';
+
+  const showFirstRunSetup = isInitialSnapshotLoaded && !snapshot.config.setupCompleted;
 
   useEffect(() => {
     const bridge = window.larpLauncher?.larp;
@@ -57,6 +66,7 @@ export function App() {
 
     void bridge.getSnapshot().then((initial) => {
       setSnapshot(initial);
+      setIsInitialSnapshotLoaded(true);
       if (!startupCheckedRef.current) {
         startupCheckedRef.current = true;
         void bridge.checkUpdates();
@@ -78,6 +88,12 @@ export function App() {
 
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (updaterState.status === 'downloaded') {
+      setDismissedBannerVersion(null);
+    }
+  }, [updaterState.status]);
 
   useEffect(() => {
     document.title = `${activeTab.label} | Nightsecond`;
@@ -201,6 +217,72 @@ export function App() {
     },
     [isBusy, snapshot.status.stage],
   );
+
+  const handlePickGameDir = useCallback(() => {
+    if (isTransferring) return;
+    const bridge = window.larpLauncher?.larp;
+    if (bridge) {
+      void bridge.pickGameDir().then(setSnapshot);
+    }
+  }, [isTransferring]);
+
+  const handleSelectConsoleProfile = useCallback(
+    (consoleProfile: ConsoleProfile) => {
+      if (isTransferring) return;
+      const bridge = window.larpLauncher?.larp;
+      if (bridge) {
+        void bridge.updateConfig({ consoleProfile }).then(setSnapshot);
+      } else {
+        setSnapshot((prev) => ({
+          ...prev,
+          config: { ...prev.config, consoleProfile },
+        }));
+      }
+    },
+    [isTransferring],
+  );
+
+  const handleSelectReleaseChannel = useCallback(
+    (releaseChannel: ReleaseChannel) => {
+      if (isTransferring) return;
+      const bridge = window.larpLauncher?.larp;
+      if (bridge) {
+        void bridge
+          .updateConfig({ releaseChannel })
+          .then((next) => {
+            setSnapshot(next);
+            return bridge.checkUpdates();
+          })
+          .then(setSnapshot);
+      } else {
+        setSnapshot((prev) => ({
+          ...prev,
+          config: { ...prev.config, releaseChannel },
+        }));
+      }
+    },
+    [isTransferring],
+  );
+
+  const handleCompleteSetup = useCallback(() => {
+    const bridge = window.larpLauncher?.larp;
+    if (bridge) {
+      void bridge.updateConfig({ setupCompleted: true }).then(setSnapshot);
+    } else {
+      setSnapshot((prev) => ({
+        ...prev,
+        config: { ...prev.config, setupCompleted: true },
+      }));
+    }
+  }, []);
+
+  const handleOpenUpdatesTab = useCallback(() => {
+    const updatesIndex = LAUNCHER_TABS.findIndex((tab) => tab.id === 'updates');
+    if (updatesIndex >= 0) {
+      setActiveTabIndex(updatesIndex);
+      setSelectedRowByTab((prev) => ({ ...prev, updates: 0 }));
+    }
+  }, []);
 
   const handleOpenExternal = useCallback((url: string) => {
     const bridge = window.larpLauncher?.larp;
@@ -337,6 +419,14 @@ export function App() {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       const key = event.key;
+      if (showFirstRunSetup) {
+        if (key === 'Escape') {
+          event.preventDefault();
+          handleQuit();
+        }
+        return;
+      }
+
       if (key === 'ArrowDown') {
         event.preventDefault();
         setSelectedRow((selectedRowIndex + 1) % activeItems.length);
@@ -388,6 +478,7 @@ export function App() {
     selectedItem,
     selectedRowIndex,
     setSelectedRow,
+    showFirstRunSetup,
     stepChoice,
     stepTab,
     toggleSwitch,
@@ -562,104 +653,136 @@ export function App() {
     ? updaterState.status === 'error'
     : snapshot.status.stage === 'error';
 
+  const bannerKey = `${updaterState.status}:${updaterState.availableVersion ?? 'update'}`;
+  const showPlayUpdateBanner =
+    !showFirstRunSetup &&
+    activeTab.id === 'play' &&
+    (updaterState.status === 'available' ||
+      updaterState.status === 'downloading' ||
+      updaterState.status === 'downloaded') &&
+    (updaterState.status === 'downloading' || dismissedBannerVersion !== bannerKey);
+
   return (
     <div className="launcher-shell">
       <PalmBackdrop />
       <TitleBar snapshot={snapshot} updaterState={updaterState} />
 
-      <header className="launcher-header">
-        <div className="header-top-row">
-          <h1 className="launcher-title">Nightsecond</h1>
-          <div className="header-repo-badge">
-            <span>N2nd</span>
-            <span>·</span>
-            <strong>v{updaterState.currentVersion}</strong>
-          </div>
-        </div>
-
-        <TabBar
-          tabs={LAUNCHER_TABS}
-          activeTabIndex={activeTabIndex}
-          promptStyle="kbm"
-          onSelectTab={setActiveTabIndex}
-          onStepTab={stepTab}
+      {showFirstRunSetup ? (
+        <FirstRunSetup
+          snapshot={snapshot}
+          isBusy={isTransferring}
+          onPickGameDir={handlePickGameDir}
+          onSelectConsoleProfile={handleSelectConsoleProfile}
+          onSelectReleaseChannel={handleSelectReleaseChannel}
+          onComplete={handleCompleteSetup}
         />
-      </header>
+      ) : (
+        <>
+          <header className="launcher-header">
+            <div className="header-top-row">
+              <h1 className="launcher-title">Nightsecond</h1>
+              <div className="header-repo-badge">
+                <span>N2nd</span>
+                <span>·</span>
+                <strong>v{updaterState.currentVersion}</strong>
+              </div>
+            </div>
 
-      <main
-        className="launcher-workspace"
-        role="tabpanel"
-        aria-labelledby={`tab-${activeTab.id}`}
-      >
-        <div className="list-column">
-          <div className="list-scroll-frame">
-            {activeTab.sections.map((section) => (
-              <section key={section.id} className="section-group">
-                <h2 className="section-heading">{section.title}</h2>
-                <ul className="option-list">
-                  {section.items.map((item) => {
-                    const rowIndex = flatRowCursor;
-                    flatRowCursor += 1;
+            <TabBar
+              tabs={LAUNCHER_TABS}
+              activeTabIndex={activeTabIndex}
+              promptStyle="kbm"
+              onSelectTab={setActiveTabIndex}
+              onStepTab={stepTab}
+            />
 
-                    const isSelected = rowIndex === selectedRowIndex;
+            {showPlayUpdateBanner && (
+              <UpdateBanner
+                updaterState={updaterState}
+                onDownload={handleDownloadLauncherUpdate}
+                onInstall={handleInstallLauncherUpdate}
+                onViewUpdates={handleOpenUpdatesTab}
+                onDismiss={() => setDismissedBannerVersion(bannerKey)}
+              />
+            )}
+          </header>
 
-                    return (
-                      <OptionRow
-                        key={item.id}
-                        item={item}
-                        value={getItemValue(item)}
-                        actionPresentation={getActionPresentation(item)}
-                        isSelected={isSelected}
-                        disabled={item.kind !== 'action' && isBusy}
-                        rowRef={(el) => {
-                          rowRefs.current[rowIndex] = el;
-                        }}
-                        onSelect={() => setSelectedRow(rowIndex)}
-                        onStepChoice={(delta) => stepChoice(item, delta)}
-                        onToggleSwitch={() => toggleSwitch(item)}
-                        onTriggerAction={() => triggerAction(item)}
-                      />
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </div>
+          <main
+            className="launcher-workspace"
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab.id}`}
+          >
+            <div className="list-column">
+              <div className="list-scroll-frame">
+                {activeTab.sections.map((section) => (
+                  <section key={section.id} className="section-group">
+                    <h2 className="section-heading">{section.title}</h2>
+                    <ul className="option-list">
+                      {section.items.map((item) => {
+                        const rowIndex = flatRowCursor;
+                        flatRowCursor += 1;
 
-          <div className="list-counter" aria-label="Selected option position">
-            <span className="list-counter-now">{selectedRowIndex + 1}</span>
-            <span className="list-counter-total"> / {activeItems.length}</span>
-          </div>
-        </div>
+                        const isSelected = rowIndex === selectedRowIndex;
 
-        {selectedItem && (
-          <DetailPanel
-            activeTabId={activeTab.id}
-            item={selectedItem}
-            currentValue={getItemValue(selectedItem)}
-            snapshot={snapshot}
-            updaterState={updaterState}
-            isBusy={isBusy}
-            onPickChoice={pickChoice}
-            onLaunch={handleLaunch}
-            onInstallOrUpdate={() => handleInstallOrUpdate(false)}
-            onCheckUpdates={handleCheckUpdates}
-            onOpenLarpDir={() => void window.larpLauncher?.larp.openLarpDir()}
-            onCheckLauncherUpdates={handleCheckLauncherUpdates}
-            onDownloadLauncherUpdate={handleDownloadLauncherUpdate}
-            onInstallLauncherUpdate={handleInstallLauncherUpdate}
-            onOpenReleasePage={handleOpenExternal}
+                        return (
+                          <OptionRow
+                            key={item.id}
+                            item={item}
+                            value={getItemValue(item)}
+                            actionPresentation={getActionPresentation(item)}
+                            isSelected={isSelected}
+                            disabled={item.kind !== 'action' && isBusy}
+                            rowRef={(el) => {
+                              rowRefs.current[rowIndex] = el;
+                            }}
+                            onSelect={() => setSelectedRow(rowIndex)}
+                            onStepChoice={(delta) => stepChoice(item, delta)}
+                            onToggleSwitch={() => toggleSwitch(item)}
+                            onTriggerAction={() => triggerAction(item)}
+                          />
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+
+              <div className="list-counter" aria-label="Selected option position">
+                <span className="list-counter-now">{selectedRowIndex + 1}</span>
+                <span className="list-counter-total"> / {activeItems.length}</span>
+              </div>
+            </div>
+
+            {selectedItem && (
+              <DetailPanel
+                activeTabId={activeTab.id}
+                item={selectedItem}
+                currentValue={getItemValue(selectedItem)}
+                snapshot={snapshot}
+                updaterState={updaterState}
+                isBusy={isBusy}
+                onPickChoice={pickChoice}
+                onLaunch={handleLaunch}
+                onInstallOrUpdate={() => handleInstallOrUpdate(false)}
+                onCheckUpdates={handleCheckUpdates}
+                onOpenLarpDir={() => void window.larpLauncher?.larp.openLarpDir()}
+                onCheckLauncherUpdates={handleCheckLauncherUpdates}
+                onDownloadLauncherUpdate={handleDownloadLauncherUpdate}
+                onInstallLauncherUpdate={handleInstallLauncherUpdate}
+                onOpenReleasePage={handleOpenExternal}
+              />
+            )}
+          </main>
+
+          <FooterBar
+            statusMessage={footerStatusMessage}
+            isError={footerIsError}
+            onNextTab={() => stepTab(1)}
+            onSelectAction={activateSelectedItem}
+            onQuit={handleQuit}
           />
-        )}
-      </main>
-
-      <FooterBar
-        statusMessage={footerStatusMessage}
-        isError={footerIsError}
-        onNextTab={() => stepTab(1)}
-        onSelectAction={activateSelectedItem}
-        onQuit={handleQuit}
-      />
+        </>
+      )}
     </div>
   );
 }

@@ -1275,6 +1275,335 @@ body,
 }
 
 /* ==========================================================================
+   Play-Tab Update Banner
+   ========================================================================== */
+
+.update-banner {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 16px;
+  background: linear-gradient(90deg, rgba(42, 16, 62, 0.72) 0%, rgba(108, 44, 98, 0.54) 100%);
+  border: 1px solid rgba(253, 116, 175, 0.36);
+  border-left: 3px solid var(--vice-pink);
+  backdrop-filter: blur(8px);
+}
+
+.update-banner-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.update-banner-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-banner-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.02rem * var(--ui-scale));
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.update-banner-subtitle {
+  font-size: calc(0.84rem * var(--ui-scale));
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.update-banner-progress {
+  margin-top: 6px;
+  max-width: 360px;
+}
+
+.update-banner-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-banner-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 0;
+  background: linear-gradient(90deg, #fbf3ed 0%, #f3d8f0 100%);
+  color: var(--vice-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: condensed;
+  font-size: calc(0.95rem * var(--ui-scale));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+
+.btn-banner-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.btn-banner-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--vice-white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(0.92rem * var(--ui-scale));
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn-banner-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--vice-white);
+}
+
+.btn-banner-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.btn-banner-dismiss:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--vice-white);
+}
+
+/* ==========================================================================
+   First-Time Setup Flow
+   ========================================================================== */
+
+.setup-workspace {
+  position: relative;
+  z-index: 4;
+  grid-row: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 44px 36px 44px;
+  overflow-y: auto;
+}
+
+.setup-card {
+  width: min(760px, 100%);
+  margin: auto;
+  padding: 30px 36px 28px 36px;
+  background: linear-gradient(135deg, rgba(42, 16, 62, 0.78) 0%, rgba(72, 29, 86, 0.62) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 22px 54px rgba(18, 4, 30, 0.42);
+}
+
+.setup-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.setup-kicker {
+  font-family: var(--font-display);
+  font-stretch: condensed;
+  font-size: calc(0.9rem * var(--ui-scale));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vice-pink);
+}
+
+.setup-step-pill {
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.12);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(0.84rem * var(--ui-scale));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vice-ivory);
+}
+
+.setup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.95rem * var(--ui-scale));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vice-white);
+}
+
+.setup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setup-lead {
+  margin: 0;
+  font-size: calc(0.96rem * var(--ui-scale));
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.setup-folder-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(24, 6, 38, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 3px solid var(--vice-lilac);
+}
+
+.setup-folder-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setup-folder-path {
+  font-size: calc(0.9rem * var(--ui-scale));
+  color: var(--vice-ivory);
+  word-break: break-all;
+}
+
+.setup-feedback.is-ok {
+  margin: 0;
+  font-size: calc(0.9rem * var(--ui-scale));
+  color: #b7f5d0;
+}
+
+.setup-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.setup-choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setup-group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: condensed;
+  font-size: calc(1.12rem * var(--ui-scale));
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--vice-lilac);
+}
+
+.setup-option-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setup-option-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(24, 6, 38, 0.36);
+  color: var(--vice-white);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.setup-option-card:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.setup-option-card.is-active {
+  border-color: transparent;
+  color: var(--vice-ink);
+  background: linear-gradient(
+    90deg,
+    #fbf3ed 0%,
+    rgba(251, 243, 237, 0.96) 58%,
+    rgba(213, 162, 212, 0.82) 100%
+  );
+  box-shadow: 0 4px 18px rgba(24, 4, 38, 0.28);
+}
+
+.setup-option-card.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--vice-pink);
+}
+
+.setup-option-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: condensed;
+  font-size: calc(1.14rem * var(--ui-scale));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.setup-option-desc {
+  font-size: calc(0.84rem * var(--ui-scale));
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+.setup-actions {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.setup-actions .btn-vice-primary {
+  flex: 0 1 220px;
+}
+
+/* ==========================================================================
    Full-Screen Reset Dialog (LARP look.rs style)
    ========================================================================== */
 
