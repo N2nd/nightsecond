@@ -1,6 +1,6 @@
 {
   "name": "nightsecond",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Nightsecond (N2nd) — Vice City themed desktop launcher for LARP with Xbox Series X|S profiles and automatic updates.",
   "main": "dist-electron/main.cjs",
